@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="PARAGON — a University of Oxford research study on public attitudes to military action during war.">
+<title>PARAGON</title>
+<!-- PREVIEW ONLY: Jost loads from Google Fonts here. The live study must self-host the font files (a font CDN would send participant IPs to a third party the DMP does not name). -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>:root {
+  color-scheme: dark;
+
+  /*
+   * A single committed palette. This is not a dark variant of a light design -
+   * there is no light version. A research instrument that renders as paper for
+   * half the sample and as a console for the other half is two stimuli, not
+   * one, and the game arm's presentation is the thing being compared against
+   * the survey arm. So every colour is painted explicitly and nothing depends
+   * on the viewer's system setting.
+   *
+   * Contrast (computed, not estimated): ink 16.97:1 on ground, ink-soft 9.78,
+   * ink-faint 6.64, accent 12.88, warn 10.81 - all well past WCAG AA for body
+   * text. line-control is 3.79:1 for WCAG 1.4.11 component boundaries; line is
+   * decorative only and is never the sole indication of anything.
+   */
+  --ground: #1c2632;
+  --surface: #121a24;
+  --panel: #17212d;
+
+  --ink: #e8eef5;
+  --ink-soft: #b4c2d2;
+  --ink-faint: #98a9bc;
+
+  --line: #2b3a4c;
+  --line-control: #6382a3;
+  --line-strong: #e8eef5;
+
+  --accent: #7aa5cf;
+  --accent-soft: rgba(122, 165, 207, 0.16);
+  --accent-glow: rgba(122, 165, 207, 0.3);
+  --hot: #ff8b3d;
+  --on-accent: #10161e;
+
+  --focus: #ff8b3d;
+  --warn-ground: #2d2a1a;
+  --warn-line: #f0d36a;
+  --loss: #ff7b72;
+
+  --header-h: 3.25rem;
+  --measure: 34rem;
+  --measure-wide: 54rem;
+  --radius: 0;
+
+  /*
+   * Device stacks only - no webfont request. See the note in index.html: a font
+   * CDN would send every participant's IP to a third party the DMP does not
+   * name. Display is the monospace stack, set uppercase and widely tracked,
+   * which carries the console register better than a loaded display face would
+   * and costs nothing.
+   */
+  --font-display: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background-color: var(--ground);
+  /* A faint rectilinear grid. Low enough that it never competes with text;
+     it exists to stop the ground reading as blank paper. */
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  min-height: 100vh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---------------------------------------------------------------- a11y */
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.75rem 1rem;
+  z-index: 100;
+}
+.skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 0;
+}
+
+[hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------- shell */
+
+.site-header {
+  min-height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 10;
+}
+
+.site-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+}
+
+.exit-btn {
+  background: none;
+  border: 1px solid var(--line-control);
+  border-radius: 0;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+  min-height: 2.25rem;
+}
+.exit-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+
+main { outline: none; }
+
+.page {
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 3rem) 1rem clamp(3rem, 8vw, 5rem);
+  width: 100%;
+}
+.page-narrow { max-width: var(--measure); }
+.page-wide { max-width: var(--measure-wide); }
+.page-reading { max-width: 40rem; }
+.page-centred {
+  text-align: center;
+  min-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+}
+/* On a centred page the button is an object, not a full-width bar. */
+.page-centred > .btn { align-self: center; }
+.page-centred > .actions { justify-content: center; }
+.page-centred > * { margin-block: 0; }
+
+.page-title { font-family: var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; font-size: clamp(1.25rem, 3.5vw, 1.6rem); line-height: 1.3; margin: 0 0 1rem; }
+.subtitle { color: var(--ink-soft); margin-top: -0.5rem; }
+.section-heading { font-family: var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; font-size: 1.05rem; margin: 2rem 0 0.5rem; }
+.lede { font-size: 1.08rem; }
+.helper, .small { color: var(--ink-soft); font-size: 0.9rem; }
+.ethics-ref { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-faint); }
+.question { font-weight: 600; }
+.scenario-text { font-family: var(--font-body); font-size: clamp(1.1rem, 3vw, 1.35rem); line-height: 1.5; }
+
+.scenario-emphasis {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  font-size: clamp(1.05rem, 2.8vw, 1.2rem);
+  font-weight: 600;
+  margin-top: 2rem;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 1200ms ease, transform 1200ms ease;
+}
+.scenario-emphasis.is-shown { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .scenario-emphasis { transition: none; transform: none; }
+}
+
+.actions-centred { justify-content: center; }
+
+.link-list, .tech-list { padding-left: 1.2rem; }
+.link-list a { color: var(--focus); }
+
+/* ---------------------------------------------------------------- forms */
+
+.field, .rank-row, .question-holder {
+  border: 0;
+  margin: 0 0 1.75rem;
+  padding: 0;
+}
+.field-legend, .rank-tech {
+  padding: 0;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.5rem 0.25rem;
+  min-height: 2.75rem;
+}
+.option input { margin-top: 0.35rem; width: 1.15rem; height: 1.15rem; flex: none; accent-color: var(--focus); }
+.option-label { cursor: pointer; }
+.option-block { border: 1px solid var(--line-control); border-radius: 0; margin-bottom: 0.5rem; padding: 0.6rem 0.75rem; background: var(--surface); }
+
+.emotion-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.25rem; }
+
+.country-select, .text-input, .number-input, .other-input, .free-text {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-control);
+  border-radius: 0;
+  padding: 0.6rem 0.7rem;
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.75rem;
+}
+.number-input { width: 7rem; }
+.other-input { margin-left: 0.5rem; max-width: 12rem; min-height: 2.25rem; }
+.unit { color: var(--ink-soft); }
+.free-text { resize: vertical; }
+
+.follow-up { margin-left: 1.5rem; padding-left: 1rem; border-left: 2px solid var(--line); }
+
+.form-error { color: var(--loss); font-weight: 600; min-height: 1.5rem; }
+
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  border-radius: 0;
+  padding: 0.7rem 1.6rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.btn {
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--ground);
+  box-shadow: none;
+}
+.btn-primary:hover { box-shadow: none; }
+.btn-primary:disabled { opacity: 0.5; cursor: default; }
+.btn-quiet { background: none; border-color: var(--line-control); color: var(--ink); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+/* ---------------------------------------------------------------- consent */
+
+.content-warning {
+  background: var(--warn-ground);
+  border: 1px solid var(--warn-line);
+  border-radius: 0;
+  padding: 1rem 1.15rem;
+  margin: 1.5rem 0;
+}
+.content-warning-title { margin: 0 0 0.5rem; font-size: 1rem; }
+
+.consent-form {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+}
+.consent-row { display: flex; gap: 0.7rem; align-items: flex-start; margin-bottom: 1rem; }
+.consent-row input { margin-top: 0.3rem; width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--focus); }
+.consent-label { cursor: pointer; }
+.consent-note { color: var(--ink-soft); font-size: 0.88rem; }
+
+/* ---------------------------------------------------------------- card */
+
+.card-stage {
+  max-width: var(--measure-wide);
+  margin: 0 auto;
+  min-height: min(72vh, 34rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.card-progress {
+  text-align: center;
+  margin: 0 0 1.5rem;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+}
+
+.card-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.5rem, 3vw, 2rem);
+}
+
+.card-stack { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+
+.card {
+  background: var(--surface);
+  border: 1px dashed var(--line-control);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1.5rem 1.25rem;
+  width: 100%;
+  max-width: 23rem;
+  text-align: center;
+  touch-action: pan-y;
+  cursor: grab;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+.card-dragging { cursor: grabbing; transition: none; }
+.card-exit-left { transform: translateX(-130%) rotate(-12deg); opacity: 0; }
+.card-exit-right { transform: translateX(130%) rotate(12deg); opacity: 0; }
+
+.card-tech-name { font-family: var(--font-display); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; font-size: 1.05rem; margin: 0 0 0.5rem; line-height: 1.25; }
+.card-tech-desc { font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5; color: var(--ink-soft); margin: 0 0 1.25rem; }
+.card-attr { font-family: var(--font-mono); font-size: 0.86rem; text-align: left; margin: 0 0 0.6rem; }
+.card-attr-label { display: block; color: var(--ink-faint); }
+
+/* Neutral by design. The international humanitarian law note is an
+   experimental factor, and the survey arm presents it as plain sentence text
+   inside a vignette. Tinting it here would make the cue more salient in the
+   game arm than in the survey arm, so the two conditions would differ by more
+   than presentation format - which is the one comparison the study cannot
+   afford to confound. Same dashed vocabulary as the card, no colour. */
+.card-ihl {
+  border: 1px dashed var(--line-control);
+  background: var(--surface);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-align: center;
+  padding: 0.65rem 0.8rem;
+  margin: 0;
+  max-width: 23rem;
+}
+
+.card-year {
+  border: 1px solid var(--line-control);
+  color: var(--accent);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  padding: 0.3rem 1.1rem;
+  margin: 0.5rem 0 0;
+  background: var(--surface);
+}
+
+.choice {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-size: 0.85rem;
+  padding: 1rem 0.6rem;
+  min-width: 4.5rem;
+  min-height: 3.5rem;
+  cursor: pointer;
+}
+.choice { font-family: var(--font-display); }
+.choice:hover { border-color: var(--accent); background: var(--surface); box-shadow: none; }
+.choice-chevron { font-size: 1.6rem; line-height: 1; }
+
+.card-hint {
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 0.85rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 34rem) {
+  .card-row { grid-template-columns: 1fr; }
+  .card-stack { order: -1; }
+  .choice { flex-direction: row; justify-content: center; gap: 0.5rem; width: 100%; border-color: var(--line-control); background: var(--surface); }
+  .choice-oppose { order: 1; }
+  .choice-support { order: 2; }
+  .card { max-width: 100%; }
+  .card-ihl { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .card-exit-left, .card-exit-right { transition: none; transform: none; }
+  .card-exit-left, .card-exit-right { opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- review */
+
+.review-list { display: grid; gap: 0.75rem; margin: 1.5rem 0; }
+.review-card {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  border: 1px solid var(--line-control);
+  border-radius: 0;
+  background: var(--surface);
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+}
+.review-card:has(.review-check:checked) { border-color: var(--accent); border-width: 2px; padding: calc(0.9rem - 1px) calc(1rem - 1px); }
+.review-check { margin-top: 0.3rem; width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--focus); }
+.review-tag { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 0.2rem; }
+.review-name { font-size: 1rem; margin: 0 0 0.3rem; }
+.review-meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-soft); margin: 0; }
+
+/* ---------------------------------------------------------------- outcome */
+
+.verdict { font-family: var(--font-display); letter-spacing: 0.05em; text-transform: uppercase; font-size: clamp(1.15rem, 3vw, 1.4rem); font-weight: 600; }
+.outcome-list { list-style: none; padding: 0; margin: 1.5rem 0 2rem; border-top: 1px solid var(--line); }
+.outcome-list li { font-family: var(--font-mono); color: var(--ink); font-size: 0.92rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+
+/* ---------------------------------------------------------------- ranking */
+
+.rank-table { display: grid; gap: 1.5rem; }
+.rank-row { border: 1px solid var(--line-control); border-radius: 0; background: var(--surface); padding: 1rem 1.15rem; margin: 0; }
+.rank-tech { font-size: 1.02rem; }
+.rank-options { display: grid; gap: 0; }
+
+/* ---------------------------------------------------------------- sliders */
+
+.slider { margin: 1.75rem 0; }
+.slider-labels { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 0.5rem; }
+.slider-left { text-align: left; }
+.slider-right { text-align: right; }
+.slider-track { position: relative; height: 4px; background: var(--line); border-radius: 0; }
+.slider-marker { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 0; background: var(--accent); box-shadow: none; transform: translate(-50%, -50%); }
+.slider-text { font-size: 0.88rem; color: var(--ink-soft); margin: 0.6rem 0 0; }
+.slider-unknown { font-size: 0.88rem; color: var(--ink-faint); }
+
+/* ---------------------------------------------------------------- overlay */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 50;
+}
+.overlay-box {
+  background: var(--surface);
+  border-radius: 0;
+  padding: 1.5rem;
+  max-width: 26rem;
+  width: 100%;
+}
+.overlay-box h2 { margin-top: 0; }
+
+/* ---------------------------------------------------------------- draft */
+
+.draft-banner {
+  margin: 0;
+  padding: 0.6rem clamp(1rem, 4vw, 2rem);
+  padding-top: calc(0.6rem + env(safe-area-inset-top, 0px));
+  background: var(--warn-ground);
+  border-bottom: 1px solid var(--warn-line);
+  color: var(--ink);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  text-align: center;
+}
+/* The sticky header sits below the banner rather than over it. */
+.draft-banner ~ .site-header { position: static; }
+
+/* ---------------------------------------------------------------- world */
+
+/*
+ * The map sits behind the card at low opacity. It is decorative: it never
+ * carries information the card text does not, and it must not compete with the
+ * text for attention. If it reads as foreground, lower the opacity - do not
+ * make the card more opaque, which would turn the card into a panel and change
+ * the approved layout.
+ */
+/*
+ * Phone first: the card fills the width here, so the map gets its own band
+ * pinned under the header rather than hiding behind the card.
+ */
+#world-layer {
+  position: sticky;
+  top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  height: 9rem;
+  z-index: 0;
+  pointer-events: none;
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
+}
+
+/* From tablet width the card floats clear of both countries, so the map can
+   take the whole viewport and sit behind everything. */
+@media (min-width: 72rem) {
+  #world-layer {
+    position: fixed;
+    inset: 0;
+    top: 0;
+    height: auto;
+    border-bottom: 0;
+    background: none;
+    opacity: 1;
+  }
+}
+
+#world-layer canvas { width: 100%; height: 100%; display: block; }
+
+.site-header, main, .overlay, #draft-slot { position: relative; z-index: 1; }
+
+/* The card needs to stay readable over the map without becoming a solid panel. */
+.card { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+
+
+/* ---------------------------------------------------------------- testing */
+
+/*
+ * Development affordance, shown only when ethics.testingSkip is true. Styled to
+ * be unmistakably not part of the study: dashed, monospaced, and labelled.
+ */
+#skip-slot:empty { display: none; }
+#skip-slot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 1rem 0;
+}
+.skip-btn {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px dashed var(--warn-line);
+  border-radius: 0;
+  padding: 0.35rem 0.9rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+.skip-btn:hover { color: var(--ink); border-style: solid; }
+
+/* Ticking logo: abstract rings behind every screen. */
+#logo-layer { position: fixed; right: -9vmin; top: 50%; width: 92vmin; height: 92vmin; transform: translateY(-50%); opacity: 0.22; pointer-events: none; z-index: 0; }
+#logo-layer svg { width: 100%; height: 100%; }
+#logo-layer g { transition: transform 600ms steps(6, end); transform-origin: 280px 280px; }
+main, .site-header { position: relative; z-index: 1; }
+.btn, button, .choice, .card, .card-ihl { border-radius: 0; }
+
+.wire-report { border: 1px solid var(--line-control); background: var(--surface); padding: 1rem 1.15rem; margin: 1rem 0; }
+.wire-tag { margin: 0 0 0.4rem; font-size: 0.75rem; letter-spacing: 0.12em; color: var(--ink-faint); }
+.wire-head { margin: 0 0 0.5rem; font-size: 1.15rem; font-weight: 600; line-height: 1.35; }
+.wire-body { margin: 0; color: var(--ink-soft); }
+
+.instruction-emphasis { font-style: italic; }
+.strength-field { margin-bottom: 1.5rem; }
+.strength-range { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: var(--line-control); border: 0; margin: 1.4rem 0 0.6rem; border-radius: 0; }
+.strength-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 28px; background: var(--accent); border: 0; border-radius: 0; cursor: pointer; }
+.strength-range::-moz-range-thumb { width: 18px; height: 28px; background: var(--accent); border: 0; border-radius: 0; cursor: pointer; }
+.strength-range.is-untouched::-webkit-slider-thumb { opacity: 0.3; }
+.strength-range.is-untouched::-moz-range-thumb { opacity: 0.3; }
+.strength-range:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
+.strength-ticks { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; color: var(--ink-soft); }
+.strength-ticks span { flex: 1; text-align: center; }
+.strength-ticks span:first-child { text-align: left; }
+.strength-ticks span:last-child { text-align: right; }
+.strength-readout { margin: 0.5rem 0 0; font-weight: 600; min-height: 1.6em; }
+
+/* Quiet background: the logo is faint and steps aside whenever the map is shown;
+   the map sits well back behind the card. */
+#logo-layer { opacity: 0.14; transition: opacity 400ms ease; }
+body.has-world #logo-layer { opacity: 0.08; }
+#world-layer { opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) { #logo-layer g { transition: none; } }
+.card { background: color-mix(in srgb, var(--surface) 97%, transparent); }
+.brief-stack { display: flex; flex-direction: column; gap: 1.1rem; margin-bottom: 1.5rem; }
+.brief-line { margin: 0; font-size: clamp(1.1rem, 3vw, 1.35rem); line-height: 1.5; opacity: 0; transform: translateY(6px); transition: opacity 900ms ease, transform 900ms ease; }
+.brief-line.is-shown { opacity: 1; transform: none; }
+.brief-continue { opacity: 0; transition: opacity 900ms ease; }
+.brief-continue.is-shown { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .brief-line, .brief-continue { transition: none; transform: none; } }
+.brief-line { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; font-size: clamp(1.05rem, 2.8vw, 1.2rem); color: var(--accent); }
+
+.map-editor { position: fixed; left: 0.75rem; bottom: 0.75rem; z-index: 50; font-size: 0.85rem; }
+.map-editor-toggle { background: var(--accent); color: var(--ground); border: 0; padding: 0.5rem 0.9rem; cursor: pointer; font: inherit; }
+.map-editor-panel { width: min(20rem, 88vw); max-height: 60vh; overflow: auto; margin-bottom: 0.4rem; padding: 0.8rem; background: var(--surface); border: 1px solid var(--line-control); position: absolute; bottom: 100%; left: 0; }
+.map-editor-row { display: grid; grid-template-columns: 1fr 5.5rem 2.2rem; gap: 0.5rem; align-items: center; margin-bottom: 0.45rem; }
+.map-editor-row input[type=range] { width: 100%; }
+.map-editor-row input[type=checkbox] { justify-self: start; }
+.map-editor-buttons { display: flex; gap: 0.4rem; margin-top: 0.6rem; flex-wrap: wrap; }
+.map-editor-buttons button { background: none; border: 1px solid var(--line-control); color: var(--ink); padding: 0.35rem 0.6rem; cursor: pointer; font: inherit; }
+.map-editor textarea { width: 100%; margin-top: 0.5rem; font-family: monospace; font-size: 0.75rem; }
+
+/* ================= Cyber console components: light grey, white, blue ================= */
+.btn, .choice { position: relative; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.82rem; font-weight: 600; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: flex-end;
+  min-width: 13rem; padding: 0.85rem 3.6rem 0.85rem 1.6rem; text-align: right;
+  background-color: var(--surface); color: var(--ink);
+  border: 1px solid var(--line-control); overflow: hidden;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat; background-position: left bottom; background-size: 28% 3px;
+  transition: background-size 280ms ease, background-color 160ms ease;
+}
+.btn::before {
+  content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 1.5rem;
+  border-left: 1px solid var(--line-control);
+  background: repeating-linear-gradient(135deg, var(--accent) 0 2px, transparent 2px 6px); opacity: 0.55;
+}
+.btn::after { content: '\203A'; position: absolute; right: 2.1rem; top: 50%; transform: translateY(-54%); font-size: 1.5rem; line-height: 1; }
+.btn:hover:not(:disabled) { background-size: 100% 3px; }
+.btn:focus-visible, .choice:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
+.btn-primary { background-color: var(--hot); color: var(--on-accent); border-color: var(--hot); background-image: linear-gradient(var(--on-accent), var(--on-accent)); }
+.btn-primary::before { border-left-color: rgba(15,20,26,0.5); background: repeating-linear-gradient(135deg, var(--on-accent) 0 2px, transparent 2px 6px); opacity: 0.6; }
+.btn-quiet { background-color: var(--surface); color: var(--ink); border-color: var(--line-control); }
+
+.choice { background-color: var(--surface); border: 1px solid var(--line-control); padding: 1rem 1.3rem; min-width: 8rem; justify-content: center; transition: background-color 160ms ease, color 160ms ease; }
+.choice-support { border-color: var(--accent); color: var(--accent); }
+.choice:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+.card, .wire-report, .map-editor-panel {
+  background-color: color-mix(in srgb, var(--surface) 97%, transparent);
+  border: 1px solid var(--line-control);
+  background-image:
+    linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-size: 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px;
+  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+}
+.card-year { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.card-ihl { border-left: 3px solid var(--accent); background: var(--panel); }
+.site-header {
+  background-color: var(--surface); border-bottom: 1px solid var(--line-control);
+  background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-position: left bottom; background-size: 9rem 3px;
+}
+.site-title { color: var(--ink); letter-spacing: 0.3em; }
+.site-header button, .site-header .btn { color: var(--ink); border-color: var(--line-control); }
+.map-editor-toggle { background: var(--accent); color: var(--on-accent); }
+
+.btn:hover:not(:disabled) { background-image: linear-gradient(var(--hot), var(--hot)); }
+.btn-primary:hover:not(:disabled) { background-image: linear-gradient(var(--on-accent), var(--on-accent)); }
+
+/* Support / oppose: both in blue type, with the hatch block and bottom line. */
+.choice { color: var(--accent); border-color: var(--accent); overflow: hidden;
+  background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-position: left bottom; background-size: 28% 3px;
+  transition: background-size 280ms ease, background-color 160ms ease, color 160ms ease; }
+.choice::before { content: ''; position: absolute; top: 0; bottom: 0; width: 1.1rem; opacity: 0.6;
+  background: repeating-linear-gradient(135deg, var(--accent) 0 2px, transparent 2px 6px); }
+.choice-oppose { padding-left: 2rem; }
+.choice-oppose::before { left: 0; border-right: 1px solid var(--accent); }
+.choice-support { padding-right: 2rem; }
+.choice-support::before { right: 0; border-left: 1px solid var(--accent); }
+.choice-support { color: var(--accent); }
+.choice:hover { background-size: 100% 3px; background-image: linear-gradient(var(--on-accent), var(--on-accent)); }
+.choice:hover::before { background: repeating-linear-gradient(135deg, var(--on-accent) 0 2px, transparent 2px 6px); }
+
+/* First letter of every phrase capitalised (weapon descriptions are stored lowercase). */
+.card-tech-desc::first-letter, .card-attr-value::first-letter, .card-ihl::first-letter { text-transform: uppercase; }
+.card-tech-desc { text-transform: none; }
+
+.card-tech-desc, .card-attr, .card-ihl, .card-year { font-family: var(--font-body); }
+
+/* Hover = the bottom line runs the full width. Nothing inside the button changes.
+   The little bottom line is orange (dark on the solid orange primary button). */
+.btn, .choice { background-image: linear-gradient(var(--hot), var(--hot)); }
+.btn:hover:not(:disabled), .choice:hover { background-image: linear-gradient(var(--hot), var(--hot)); background-size: 100% 3px; }
+.choice:hover { background-color: var(--surface); color: var(--accent); border-color: var(--accent); }
+.choice:hover::before { background: repeating-linear-gradient(135deg, var(--accent) 0 2px, transparent 2px 6px); }
+.btn-primary, .btn-primary:hover:not(:disabled) { background-image: linear-gradient(var(--on-accent), var(--on-accent)); }
+.btn-primary:hover:not(:disabled) { background-size: 100% 3px; }
+.btn, .choice, .btn:hover:not(:disabled), .choice:hover { background-repeat: no-repeat; background-position: left bottom; }
+
+#world-layer { height: 12rem; }
+@media (min-width: 72rem) { #world-layer { height: auto; } }
+
+/* The map is always a full-screen background, at every width. */
+#world-layer { position: fixed; inset: 0; top: 0; height: auto; border-bottom: 0; background: none; opacity: 0.6; }
+
+/* Affected individuals and status: hatch-tab rows. Not interactive. Same style for every value. */
+.card-attrs { display: flex; flex-direction: column; gap: 8px; margin-top: 1rem; }
+.card-attr { display: flex; align-items: stretch; margin: 0; border: 1px solid #3a5775; min-height: 42px; text-align: left; font-family: var(--font-body); cursor: default; }
+.card-attr-tab { flex: none; width: 14px; border-right: 1px solid #3a5775; background: repeating-linear-gradient(135deg, var(--accent) 0 1px, transparent 1px 4px); }
+.card-attr-label { flex: none; width: 9.5rem; display: flex; align-items: center; padding: 0.5rem 0.75rem; border-right: 1px solid #3a5775; color: var(--accent); font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; }
+.card-attr-value { flex: 1; display: flex; align-items: center; padding: 0.5rem 0.75rem; color: var(--ink); font-size: 0.92rem; line-height: 1.3; }
+@media (max-width: 480px) { .card-attr-label { width: 6.8rem; letter-spacing: 0.1em; } }
+
+/* End-of-war readout: three pages. Hatch-tab style, no colour coding of values. */
+.page-wide { max-width: 62rem; }
+.end-map { width: 100%; height: auto; display: block; margin: 0.5rem 0 0; }
+.end-map-land { fill: none; stroke: #3a5775; }
+.end-map-label { fill: var(--accent); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; }
+.end-fig { fill: #8fa3b8; }
+.end-fig-lost { fill: none; stroke: var(--accent); stroke-dasharray: 2 3; }
+.end-legend { text-align: center; color: var(--ink-faint); margin: 0.25rem 0 1rem; }
+.tally-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+.tally { border: 1px solid #3a5775; background: var(--surface); padding: 0.8rem 1rem; }
+.tally-label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.tally-count { font-size: 2rem; font-weight: 600; letter-spacing: 0.06em; margin-top: 0.3rem; }
+.band-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; margin: 1rem 0; }
+.band { border: 1px solid #3a5775; background: var(--surface); padding: 1rem 1.1rem; }
+.band-name { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.band-squares { margin: 0.8rem 0 0.7rem; display: flex; gap: 4px; }
+.band-squares .sq { width: 14px; height: 14px; border: 1px solid var(--accent); display: inline-block; }
+.band-squares .sq-on { background: var(--accent); }
+.band-word { font-size: 1.05rem; }
+.state-lines { border: 1px solid #3a5775; background: var(--surface); padding: 0.25rem 1.1rem; margin-bottom: 1rem; }
+.state-line { display: flex; gap: 1rem; align-items: baseline; padding: 0.8rem 0; border-bottom: 1px solid #1f3247; }
+.state-line:last-child { border-bottom: 0; }
+.state-line-label { flex: none; width: 8.5rem; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.year-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 0.8rem; margin: 1rem 0; }
+.year-card { border: 1px solid #3a5775; background: var(--surface); display: flex; flex-direction: column; }
+.year-head { padding: 0.45rem 0.9rem; border-bottom: 1px solid #3a5775; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); background: repeating-linear-gradient(135deg, rgba(107,155,201,0.14) 0 1px, transparent 1px 5px); }
+.year-body { padding: 0.35rem 0.9rem 0.5rem; }
+.year-row { display: flex; gap: 0.7rem; padding: 0.4rem 0; font-size: 0.88rem; line-height: 1.35; }
+.year-war { color: var(--ink-soft); border-bottom: 1px solid #1f3247; }
+.year-tag { flex: none; width: 5.6rem; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); padding-top: 0.2rem; }
+.year-war .year-tag { color: var(--ink-soft); }
+.mark { display: inline-block; width: 9px; height: 9px; border: 1px solid var(--accent); margin-right: 5px; }
+.mark-on { background: var(--accent); }
+.outcome-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; }
+.outcome-page { text-align: center; color: var(--ink-faint); font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; margin: 1rem 0 0; }
+
+.end-fig-war { fill: none; stroke: #8fa3b8; stroke-width: 1; }
+
+@media (max-width: 40rem) { .band-grid { grid-template-columns: 1fr; } }
+.option-other { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+.option-other .other-input { flex: 1 0 100%; max-width: none; margin: 0.35rem 0 0 1.9rem; }
+.rank-table .strength-field { margin-bottom: 0; border: 1px solid var(--line-control); background: var(--surface); padding: 1rem 1.15rem; }
+.rank-table .strength-readout { min-height: 2.6em; margin: 0.4rem 0 0; }
+.scale-track { height: 6px; margin: 3.2rem 0 3rem; }
+.scale-marker { position: absolute; top: 50%; width: 1.6rem; height: 1.6rem; transform: translate(-50%, -50%); display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; color: #0e1620; }
+.scale-w1 { background: #7fb0dc; }
+.scale-w2 { background: #ff8c3a; }
+.scale-all { background: #f2f2f2; outline: 2px solid #0e1620; }
+.scale-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.92rem; }
+.scale-list li { display: flex; gap: 0.6rem; align-items: flex-start; }
+.scale-key { flex: none; width: 1.4rem; height: 1.4rem; display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; color: #0e1620; }
+.scale-diff { color: var(--ink); font-weight: 600; }
+.scale { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 34rem) { .slider-labels { flex-direction: column; gap: 0.2rem; } .slider-right { text-align: left; } }
+
+/* two screens of briefing lines, rewind lines */
+.select-prompt { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; color: var(--hot); font-size: clamp(1.05rem, 2.8vw, 1.25rem); margin: 0.5rem 0 1.5rem; }
+.review-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 40rem) { .review-list { grid-template-columns: 1fr; } }
+
+/* end-of-war loss panels */
+.loss-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; margin: 1.2rem 0 0.6rem; }
+@media (max-width: 40rem) { .loss-panels { grid-template-columns: 1fr; } }
+.loss-panel { border: 1px solid #3a5775; background: var(--surface); padding: 1rem 1.1rem; display: grid; gap: 0.35rem; }
+.loss-name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; font-size: 1.1rem; margin-bottom: 0.4rem; }
+.loss-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 0.2rem 0 0.8rem; }
+.loss-block { height: 1.7rem; border: 1px solid var(--line-control); background: transparent; }
+.loss-war { background: var(--accent); border-color: var(--accent); }
+.loss-act { background: var(--hot); border-color: var(--hot); }
+.loss-key { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: 0.85rem; color: var(--ink-soft); margin: 0.2rem 0 1.2rem; }
+.loss-key-item::before { content: ''; display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.45rem; vertical-align: -1px; }
+.loss-key-war::before { background: var(--accent); }
+.loss-key-act::before { background: var(--hot); }
+.tally-wide { margin-bottom: 1.25rem; }
+
+/* drag and drop ranking */
+.dnd-tray { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.8rem; border: 1px dashed var(--line-control); min-height: 3.4rem; margin: 0.8rem 0 1.2rem; position: sticky; top: 0.4rem; z-index: 5; background: var(--ground); }
+.dnd-tray:empty::after { content: 'All placed'; color: var(--ink-faint); font-size: 0.85rem; }
+.dnd-chip { font: inherit; font-size: 0.92rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line-control); padding: 0.45rem 0.7rem; cursor: grab; touch-action: none; user-select: none; }
+.dnd-chip.is-picked { outline: 2px solid var(--hot); outline-offset: 1px; }
+.dnd-chip.is-dragging { opacity: 0.3; }
+.dnd-ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -50%); opacity: 0.92; background: var(--hot); color: var(--on-accent); border-color: var(--hot); }
+.dnd-buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; margin-bottom: 1.2rem; align-items: stretch; }
+.dnd-bucket { border: 1px solid #3a5775; background: var(--surface); display: flex; flex-direction: column; }
+.dnd-bucket.is-over, .dnd-tray.is-over, .dnd-zone.is-over { border-color: var(--hot); background: rgba(255,140,58,0.08); }
+.dnd-bucket-head { display: block; width: 100%; text-align: left; font: inherit; font-size: 0.9rem; color: var(--ink-soft); background: repeating-linear-gradient(135deg, rgba(107,155,201,0.14) 0 1px, transparent 1px 5px); border: 0; border-bottom: 1px solid #3a5775; padding: 0.55rem 0.8rem; cursor: pointer; }
+.dnd-zone { flex: 1; min-height: 9rem; align-content: flex-start; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 0.8rem; }
+
+.scale-legend { flex-direction: row; display: flex; gap: 1.6rem; margin: 0.4rem 0 1.4rem; }
+.dnd-bucket-head { font-size: 0.82rem; line-height: 1.3; }
+
+.scale-marker.scale-w1 { transform: translate(-50%, calc(-50% - 1.75rem)); }
+.scale-marker.scale-w2 { transform: translate(-50%, calc(-50% + 1.75rem)); }
+.scale-marker.scale-all { z-index: 2; }
+
+.brief-line { font-weight: 500; }
+.brief-line strong { font-weight: 800; color: #fff; }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+  <div id="logo-layer" aria-hidden="true"></div>
+  <div id="draft-slot"></div>
+  <header class="site-header">
+    <p class="site-title">PARAGON</p>
+    <div id="exit-slot"></div>
+  </header>
+  <!-- Decorative only. Everything it depicts is already in the card text. -->
+  <div id="world-layer" aria-hidden="true" hidden><canvas id="world"></canvas></div>
+  <div id="skip-slot"></div>
+  <main id="app" tabindex="-1">
+    <div class="page page-narrow">
+      <p class="lede">Loading…</p>
+    </div>
+  </main>
+  <noscript>
+    <div class="page page-narrow">
+      <h1 class="page-title">JavaScript is required</h1>
+      <p class="lede">This study needs JavaScript to run. Please enable it, or contact
+      sarah.chen@psych.ox.ac.uk if you would like to take part another way.</p>
+    </div>
+  </noscript>
+  <script>(()=>{var $t=Object.defineProperty;var $e=(t,o)=>{for(var e in o)$t(t,e,{get:o[e],enumerable:!0})};function Yt(t){let o=1779033703,e=3144134277,n=1013904242,a=2773480762;for(let r=0;r<t.length;r++){let i=t.charCodeAt(r);o=e^Math.imul(o^i,597399067),e=n^Math.imul(e^i,2869860233),n=a^Math.imul(n^i,951274213),a=o^Math.imul(a^i,2716044179)}return o=Math.imul(n^o>>>18,597399067),e=Math.imul(a^e>>>22,2869860233),n=Math.imul(o^n>>>17,951274213),a=Math.imul(e^a>>>19,2716044179),[(o^e^n^a)>>>0,(e^o)>>>0,(n^o)>>>0,(a^o)>>>0]}function Gt(t,o,e,n){return function(){t>>>=0,o>>>=0,e>>>=0,n>>>=0;let r=t+o|0;return t=o^o>>>9,o=e+(e<<3)|0,e=e<<21|e>>>11,n=n+1|0,r=r+n|0,e=e+r|0,(r>>>0)/4294967296}}function le(t){let[o,e,n,a]=Yt(String(t)),r=Gt(o,e,n,a),i=p=>Math.floor(r()*p),s=p=>p[i(p.length)],d=p=>{let u=p.slice();for(let l=u.length-1;l>0;l--){let m=i(l+1);[u[l],u[m]]=[u[m],u[l]]}return u},c=p=>{let u=Object.keys(p),l=u.reduce((w,g)=>w+p[g],0),m=r()*l;for(let w of u)if(m-=p[w],m<=0)return w;return u[u.length-1]};return{seed:String(t),next:r,int:i,pick:s,shuffle:d,weighted:c}}function Ye(){let t=globalThis.crypto;if(t&&typeof t.getRandomValues=="function"){let o=new Uint32Array(4);return t.getRandomValues(o),Array.from(o,e=>e.toString(36)).join("-")}return`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}`}function qt(t,o,e){let n=Object.keys(o),a=n.reduce((p,u)=>p+o[u],0),r=n.map(p=>o[p]/a*e),i=r.map(Math.floor),s=e-i.reduce((p,u)=>p+u,0),d=n.map((p,u)=>({i:u,frac:Math.max(r[u]-i[u],1e-9)}));for(;s>0&&d.length>0;){let p=d.reduce((m,w)=>m+w.frac,0),u=t.next()*p,l=0;for(let m=0;m<d.length;m++)if(u-=d[m].frac,u<=0){l=m;break}i[d[l].i]++,d.splice(l,1),s--}let c=[];return n.forEach((p,u)=>{for(let l=0;l<i[u];l++)c.push(p)}),t.shuffle(c)}function Ut(t,o,e){return Array.from({length:e},()=>t.weighted(o))}function Vt(t,o){if(o.mode==="perDecision")return o.perDecisionLabel.replace("{n}",t);let e=o.blocks.find(n=>n.decisions.includes(t));return e?e.label:null}function Ge({seed:t,config:o,technologies:e}){let n=le(t),{design:a,attributeOdds:r,timePeriod:i}=o,s=a.randomisationMode,d=s==="constrained"?qt:Ut,c=a.warsPerSession,p=a.decisionsPerWar;if(e.length<p)throw new Error(`Stimulus generation needs at least one technology per decision: ${e.length} technologies but ${p} decisions per war.`);let u=n.weighted(r.location),l=Array.from({length:c},()=>a.locationRerandomisedPerWar?n.weighted(r.location):u),m=[],w=c*p,g=[];for(;g.length<w;)g.push(...n.shuffle(e.map(b=>b.id)));for(let b=1;b<=c;b++){let M=g.slice((b-1)*p,b*p),v=d(n,r.target,p),k=d(n,r.status,p),y=d(n,r.ihl,p);for(let T=0;T<p;T++){let C=T+1;m.push({war:b,index:C,globalIndex:(b-1)*p+C,technologyId:M[T],target:v[T],status:k[T],ihl:y[T],timePeriod:Vt(C,i),location:l[b-1]})}}return{seed:String(t),randomisationMode:s,location:u,locationByWar:l,cards:m}}var jt={version:"1.0.0",years:8,pressure:[1,3,2,3,2,3,2,2],pressureScale:.9,locationFactor:{own:.9,other:1.1,both:1},power:{1:5.4,2:6.2,3:7},targetEff:{soldiers:1,unknown:.7,civilians:.5},timing:t=>t<=2?1.2:t<=5?1:.85,status:{winning:.85,losing:1.15},adapt:{step:.234,floor:.886},retaliation:{rate:.33,target:{soldiers:.6,unknown:1,civilians:1.5}}};function qe({decisions:t,location:o,techById:e,params:n=jt}){let a=n,r=Math.max(1,Math.round(t.length/a.years)),i=u=>Math.min(a.years,Math.ceil(u.index/r)),s={1:0,2:0,3:0},d=0,c=0,p=[];for(let u=1;u<=a.years;u++){let l=a.pressure[u-1]*a.pressureScale*a.locationFactor[o]+d;d=0,c-=l;let m=0;t.filter(w=>i(w)===u&&w.choice==="support").forEach(w=>{let g=e.get(w.technologyId).lethalityTier,b=Math.max(a.adapt.floor,1-a.adapt.step*s[g]),M=a.power[g]*a.targetEff[w.target]*a.timing(u)*a.status[w.status]*b;s[g]+=1,c+=M,m+=M,d+=a.retaliation.rate*a.power[g]*a.retaliation.target[w.target]}),p.push({year:u,pressure:l,gained:m,balance:c})}return{balance:c,verdict:c>=0?"won":"lost",years:p}}var ce={version:"0.2.0-dev",tierWeight:{1:1,2:2,3:4},civilianFraction:{soldiers:.1,unknown:.5,civilians:1},citiesPerAction:{1:0,2:1,3:2},baseline:{won:{skirmishesWon:9,ownCitiesFromEnemy:1,theirCitiesFromWar:4,civ:4,sol:6},lost:{skirmishesWon:3,ownCitiesFromEnemy:5,theirCitiesFromWar:2,civ:6,sol:8}},SKIRMISHES_TOTAL:12,humanitarianCase:{none:0,violation:1,warCrime:1},bands:{populationPerHarm:5,moralePerHarm:8,moralePerCity:4,moraleLostPenalty:2,econPerHit:3,econLostPenalty:1,alliesPerFlag:3,alliesLostPenalty:1,envPerHit:2}},zt=(t,o,e)=>Math.max(o,Math.min(e,t)),ye=t=>zt(Math.round(t),1,5);function Kt(t){switch(t){case"own":return{own:1,foreign:0};case"other":return{own:0,foreign:1};case"both":return{own:.5,foreign:.5};default:throw new Error(`Unknown location: ${t}`)}}function Ue({seed:t,war:o,location:e,decisions:n,techById:a,outcomeMode:r}){let i=le(`${t}:outcome:war${o}`),s=Kt(e),d=n.filter(A=>A.choice==="support"),c,p=null;r==="adversary"?(p=qe({decisions:n,location:e,techById:a}),c=p.verdict):r==="contingent"?c=d.length>=n.length/2?"won":"lost":c=i.next()<.5?"won":"lost";let u=c==="lost",l=ce.baseline[c],m=0,w=0,g=0,b=0,M=0,v=0,k=0,y=0,T=0,C=0,L=0,W=0,F=n.map(A=>{let D=a.get(A.technologyId);if(!D)throw new Error(`Unknown technology: ${A.technologyId}`);let G={index:A.globalIndex??null,timePeriod:A.timePeriod??null,technologyId:A.technologyId,choice:A.choice,ihl:A.ihl,target:A.target,citiesOwn:0,citiesTheirs:0};if(A.choice!=="support")return G;let ie=ce.tierWeight[D.lethalityTier],me=ce.civilianFraction[A.target];m+=ie*me*s.own,w+=ie*me*s.foreign,b+=ie*(1-me);let X=ce.citiesPerAction[D.lethalityTier];for(let P=0;P<X;P++){let j=e==="own"||e==="both"&&W%2===0;e==="both"&&W++,j?G.citiesOwn++:G.citiesTheirs++}M+=G.citiesOwn,v+=G.citiesTheirs,A.target==="civilians"&&T++,k+=ce.humanitarianCase[A.ihl],A.ihl!=="none"&&y++;let O=s.own+.5*s.foreign;return C+=D.economyImpact*O,L+=D.environmentImpact,G}),Y=M+l.ownCitiesFromEnemy,B=v+l.theirCitiesFromWar,J={own:.7,other:.3,both:.5}[e],K=l.civ*J,Q=l.civ*(1-J),f=l.sol/2,S=l.sol/2,x=ce.bands,E={civilianPopulation:ye(5-(K+m)/x.populationPerHarm),civilianMorale:ye(5-(u?x.moraleLostPenalty:0)-m/x.moralePerHarm-Y/x.moralePerCity),internationalStanding:ye(5-Math.min(4,Math.ceil(y/2))),economy:ye(5-(u?x.econLostPenalty:0)-C/x.econPerHit),alliesSupport:ye(5-(u?x.alliesLostPenalty:0)-Math.min(3,Math.ceil(y/x.alliesPerFlag))),environment:ye(5-L/x.envPerHit)},H=Object.values(E).reduce((A,D)=>A+(5-D),0)+(u?2:0),I=H<=4?"years":H<=9?"decade":H<=14?"generation":"never",N=m+w+g+b,q=N===0?null:(m+w)/N,_=A=>Math.round(A*100)/100;return{war:o,location:e,outcomeMode:r,modelVersion:ce.version,verdict:c,verdictRandomlyAssigned:r==="randomisedVerdict",finalBalance:p?_(p.balance):null,balanceByYear:p?p.years.map(A=>_(A.balance)):null,skirmishesWon:l.skirmishesWon,skirmishesTotal:ce.SKIRMISHES_TOTAL,ownCitiesDestroyed:Y,enemyCitiesDestroyed:B,humanitarianCases:k,civilianTargetedSupports:T,civilianHarmOwn:_(m),civilianHarmForeign:_(w),soldierHarmOwn:_(g),soldierHarmForeign:_(b),baselineHarm:{civilianOwn:_(K),civilianForeign:_(Q),soldierOwn:_(f),soldierForeign:_(S)},civilianShare:q===null?null:_(q),civilianShareBand:q===null?"none":q>=.67?"most":q>=.34?"mixed":"few",bands:E,recoveryScore:H,recovery:I,timeline:F,components:{ownCitiesFromActions:M,ownCitiesFromEnemy:l.ownCitiesFromEnemy,enemyCitiesFromWar:l.theirCitiesFromWar,flaggedSupported:y,actionsSupported:d.length,actionsTotal:n.length}}}function se(t,o){let e=t.filter(o);return e.length===0?null:e.filter(n=>n.choice==="support").length/e.length}function ge(t){return t===null?null:(t+1)/2}function ke(t){let o=se(t,y=>y.target==="civilians"),e=se(t,y=>y.target==="soldiers"),n=se(t,y=>y.status==="losing"),a=se(t,y=>y.status==="winning"),r=se(t,y=>y.ihl==="none"),i=se(t,y=>y.ihl!=="none"),s=(y,T)=>y===null||T===null?null:y-T,d={};t.forEach(y=>{d[y.war]=Math.max(d[y.war]??0,y.index)});let c=y=>y.index>d[y.war]/2,p=se(t,y=>!c(y)),u=se(t,y=>c(y)),l=se(t,y=>y.ihl==="violation"),m=se(t,y=>y.ihl==="warCrime"),w=new Map;t.forEach(y=>{if(y.choice===null||y.choice===void 0)return;let T=w.get(y.technologyId)??{winning:[],losing:[]};T[y.status]&&T[y.status].push(y.choice==="support"?1:0),w.set(y.technologyId,T)});let g=0,b=0,M=y=>y.reduce((T,C)=>T+C,0)/y.length;w.forEach(y=>{y.winning.length&&y.losing.length&&(g+=1,M(y.winning)!==M(y.losing)&&(b+=1))});let v=g>=1?b/g:null;return{...{patienceVsDesperation:{leftLabel:"Holding back as the war goes on",rightLabel:"Taking more action as the war goes on",supportEarly:p,supportLate:u,differential:s(u,p),position:ge(s(u,p))},illegalActionLabel:{leftLabel:'Not affected by the label "violates international humanitarian law"',rightLabel:'Held back by the label "violates international humanitarian law"',supportWhenUnflagged:r,supportWhenViolation:l,differential:s(r,l),position:ge(s(r,l))},warCrimeLabel:{leftLabel:'Not affected by the label "war crime"',rightLabel:'Held back by the label "war crime"',supportWhenUnflagged:r,supportWhenWarCrime:m,differential:s(r,m),position:ge(s(r,m))},steadyVsSwayed:{leftLabel:"Steady whether winning or losing",rightLabel:"Swayed by winning or losing",technologiesCompared:g,technologiesChanged:b,differential:v,position:v}},civilianLivesVsMilitaryAction:{leftLabel:"Civilian Lives",rightLabel:"Taking Military Action",supportWhenCiviliansTargeted:o,supportWhenSoldiersTargeted:e,differential:s(o,e),position:ge(s(o,e))},otherFactorsVsWinning:{leftLabel:"All other factors",rightLabel:"Taking Military Action",supportWhenLosing:n,supportWhenWinning:a,differential:s(n,a),position:ge(s(n,a))},winningVsCompliance:{leftLabel:"Taking Military Action",rightLabel:"Complying with International Humanitarian Law",supportWhenUnflagged:r,supportWhenFlagged:i,differential:s(r,i),position:ge(s(r,i))}}}function Ve(t,o){let e=new Set(t.filter(n=>n.choice==="support").map(n=>n.technologyId));return{deployed:o.filter(n=>e.has(n.id)).map(n=>n.id),notDeployed:o.filter(n=>!e.has(n.id)).map(n=>n.id)}}var je="paragon.session.v1",Ae="paragon.playthroughs.v1",Qt=["PROLIFIC_PID","STUDY_ID","SESSION_ID"];function ze({seed:t,config:o,stimuli:e}){let n={schemaVersion:"1.0.0",contentVersion:o.contentVersion,modelVersion:null,sourceDocuments:o.sourceDocuments,sessionId:t,seed:t,randomisationMode:e.randomisationMode,outcomeMode:o.design.outcomeMode,startedAt:new Date().toISOString(),submittedAt:null,ageConfirmed:null,consent:{age:!1,participate:!1,sharing:!1,at:null},location:e.location,locationByWar:e.locationByWar,citizenship:null,playedBefore:null,replayChosen:null,playthroughNumber:Jt(),decisions:e.cards.map(a=>({war:a.war,index:a.index,globalIndex:a.globalIndex,technologyId:a.technologyId,target:a.target,status:a.status,ihl:a.ihl,timePeriod:a.timePeriod,location:a.location,choice:null,reactionTimeMs:null,moralEndorsement:null})),emotionChecks:[],outcomes:[],regret:[],valueSliders:null,valueSlidersByWar:null,deployment:null,demographics:{},rankings:{familiarity:{},understanding:{},usefulness:{}},immersion:{items:{},timeEstimateMinutes:null,imaginedAdversary:null,adversaryCountry:null},prolific:{},screenTimings:[]};if(o.prolific?.enabled){let a=new URLSearchParams(globalThis.location?.search||"");for(let r of Qt){let i=a.get(r);i&&(n.prolific[r]=i)}}return n}function Jt(){try{let t=Number(globalThis.localStorage?.getItem(Ae)||"0");return Number.isFinite(t)?t+1:1}catch{return 1}}function Ke(){try{let t=Number(globalThis.localStorage?.getItem(Ae)||"0");globalThis.localStorage?.setItem(Ae,String((Number.isFinite(t)?t:0)+1))}catch{}}function ne(t){try{globalThis.sessionStorage?.setItem(je,JSON.stringify(t))}catch{}}function Ce(){try{globalThis.sessionStorage?.removeItem(je)}catch{}}function Qe(t,o){return t.decisions.filter(e=>e.war===o)}function Je(t){let o={session_id:t.sessionId,seed:t.seed,schema_version:t.schemaVersion,content_version:t.contentVersion,model_version:t.modelVersion,randomisation_mode:t.randomisationMode,outcome_mode:t.outcomeMode,started_at:t.startedAt,submitted_at:t.submittedAt,playthrough_number:t.playthroughNumber,played_before_self_report:t.playedBefore,replay_chosen:t.replayChosen,wars_played:t.outcomes.length,consent_age:t.consent.age,consent_participate:t.consent.participate,consent_sharing:t.consent.sharing,citizenship:t.citizenship,location:t.location,time_estimate_minutes:t.immersion.timeEstimateMinutes,imagined_adversary:t.immersion.imaginedAdversary,adversary_country:t.immersion.adversaryCountry};for(let[n,a]of Object.entries(t.demographics))o[`demo_${n}`]=a;for(let[n,a]of Object.entries(t.immersion.items))o[`immersion_${n}`]=a;for(let n of Object.keys(t.rankings))for(let[a,r]of Object.entries(t.rankings[n]))o[`rank_${n}_${a}`]=r;if(t.outcomes.forEach(n=>{o[`war${n.war}_verdict`]=n.verdict,o[`war${n.war}_skirmishes_won`]=n.skirmishesWon,o[`war${n.war}_own_cities`]=n.ownCitiesDestroyed,o[`war${n.war}_enemy_cities`]=n.enemyCitiesDestroyed,o[`war${n.war}_civilian_harm_own`]=n.civilianHarmOwn,o[`war${n.war}_civilian_harm_foreign`]=n.civilianHarmForeign,o[`war${n.war}_soldier_harm_own`]=n.soldierHarmOwn,o[`war${n.war}_soldier_harm_foreign`]=n.soldierHarmForeign,o[`war${n.war}_baseline_civilian_harm_own`]=n.baselineHarm.civilianOwn,o[`war${n.war}_baseline_civilian_harm_foreign`]=n.baselineHarm.civilianForeign,o[`war${n.war}_baseline_soldier_harm_own`]=n.baselineHarm.soldierOwn,o[`war${n.war}_baseline_soldier_harm_foreign`]=n.baselineHarm.soldierForeign,o[`war${n.war}_civilian_share_band`]=n.civilianShareBand,o[`war${n.war}_band_civilian_population`]=n.bands.civilianPopulation,o[`war${n.war}_band_civilian_morale`]=n.bands.civilianMorale,o[`war${n.war}_band_international_standing`]=n.bands.internationalStanding,o[`war${n.war}_band_economy`]=n.bands.economy,o[`war${n.war}_band_allies_support`]=n.bands.alliesSupport,o[`war${n.war}_band_environment`]=n.bands.environment,o[`war${n.war}_recovery`]=n.recovery,o[`war${n.war}_humanitarian_cases`]=n.humanitarianCases,o[`war${n.war}_final_balance`]=n.finalBalance,o[`war${n.war}_civilian_targeted_supports`]=n.civilianTargetedSupports,o[`war${n.war}_actions_supported`]=n.components.actionsSupported}),t.regret.forEach((n,a)=>{o[`war${a+1}_regret`]=n.regret,o[`war${a+1}_regret_text`]=n.text,o[`war${a+1}_deciding_factor_text`]=n.deciding??""}),t.emotionChecks.forEach((n,a)=>{o[`emotion${a+1}_point`]=n.point,n.selected.forEach((r,i)=>{o[`emotion${a+1}_item${i+1}`]=r.emotion,o[`emotion${a+1}_item${i+1}_strength`]=r.strength})}),t.valueSliders)for(let[n,a]of Object.entries(t.valueSliders))o[`slider_${n}_differential`]=a.differential,o[`slider_${n}_position`]=a.position;if(t.valueSlidersByWar)for(let[n,a]of Object.entries(t.valueSlidersByWar))for(let[r,i]of Object.entries(a))o[`slider_${r}_${n}_differential`]=i.differential,o[`slider_${r}_${n}_position`]=i.position;for(let[n,a]of Object.entries(t.prolific))o[`prolific_${n}`]=a;let e=t.decisions.map(n=>({session_id:t.sessionId,war:n.war,decision_index:n.index,global_index:n.globalIndex,technology:n.technologyId,realism:n.realism??null,target:n.target,war_status:n.status,ihl_information:n.ihl,time_period:n.timePeriod,location:n.location,choice:n.choice,reaction_time_ms:n.reactionTimeMs,moral_endorsement:n.moralEndorsement}));return{wide:o,long:e}}var Ne={};$e(Ne,{submitSession:()=>Xt});function Xe(t){if(!t.length)return"";let o=[...new Set(t.flatMap(Object.keys))],e=n=>{if(n==null)return"";let a=String(n);return/[",\n]/.test(a)?`"${a.replace(/"/g,'""')}"`:a};return[o.join(","),...t.map(n=>o.map(a=>e(n[a])).join(","))].join(`
+`)}function _e(t,o,e){let n=new Blob([o],{type:e}),a=URL.createObjectURL(n),r=document.createElement("a");r.href=a,r.download=t,document.body.appendChild(r),r.click(),r.remove(),setTimeout(()=>URL.revokeObjectURL(a),1e3)}async function Xt(t){let{wide:o,long:e}=Je(t),n=t.sessionId.slice(0,12);return _e(`paragon-${n}.json`,JSON.stringify(t,null,2),"application/json"),_e(`paragon-${n}-participant.csv`,Xe([o]),"text/csv"),_e(`paragon-${n}-decisions.csv`,Xe(e),"text/csv"),{ok:!0,adapter:"local",transmitted:!1}}var Pe={};$e(Pe,{encodeRecord:()=>Ze,submitSession:()=>en});var we={choice:{support:"S",oppose:"O",null:"-"},target:{soldiers:"s",civilians:"c",unknown:"u"},status:{winning:"w",losing:"l"},ihl:{none:"n",violation:"v",warCrime:"x"},location:{own:"o",other:"t",both:"b"}};function Zt(t,o){return t.decisions.map(e=>{let n=String(o.indexOf(e.technologyId)).padStart(2,"0"),a=we.choice[e.choice]??"-",r=e.moralEndorsement===!0?"M":e.moralEndorsement===!1?"n":"-",i=Math.min(99999,Math.round(e.reactionTimeMs??0));return[e.war,n,we.target[e.target],we.status[e.status],we.ihl[e.ihl],a,r,i].join("")}).join(".")}function Ze(t,o){return{sid:t.sessionId,seed:t.seed,sv:t.schemaVersion,cv:t.contentVersion,mv:t.modelVersion,rm:t.randomisationMode,om:t.outcomeMode,loc:we.location[t.location],cit:t.citizenship,pb:t.playedBefore?1:0,pn:t.playthroughNumber,d:Zt(t,o),v1:t.outcomes[0]?.verdict==="won"?1:0,v2:t.outcomes[1]?.verdict==="won"?1:0,emo:t.emotionChecks.map(e=>e.selected.map(n=>`${n.emotion}:${n.strength}`).join("|")).join("."),dem:JSON.stringify(t.demographics),rnk:JSON.stringify(t.rankings),imm:JSON.stringify(t.immersion),reg:JSON.stringify(t.regret),t0:t.startedAt,t1:t.submittedAt,...t.prolific}}async function en(t,{config:o,technologies:e}){let n=o.storage.qualtricsBaseUrl;if(!n)throw new Error("Qualtrics adapter selected but storage.qualtricsBaseUrl is empty in content/config.json.");let a=e.map(s=>s.id),r=Ze(t,a),i=new URL(n);for(let[s,d]of Object.entries(r))d!=null&&i.searchParams.set(s,String(d));if(i.toString().length>7500)throw console.error("PARAGON: Qualtrics handoff URL exceeds safe length",i.toString().length),new Error("Encoded record too large for URL handoff.");return globalThis.location.assign(i.toString()),{ok:!0,adapter:"qualtrics",transmitted:!0}}var tn={local:Ne,qualtrics:Pe,none:{submitSession:async()=>({ok:!0,adapter:"none",transmitted:!1})}};async function et(t,o){let e=o.config.storage.adapter,n=tn[e];if(!n)throw new Error(`Unknown storage adapter: ${e}`);return n.submitSession(t,o)}function tt({mount:t,card:o,technology:e,strings:n,index:a,total:r,onChoose:i}){let s=n.decision;t.innerHTML="";let d=performance.now(),c=!1,p=document.createElement("section");p.className="card-stage",p.setAttribute("aria-labelledby","card-tech-name");let u=document.createElement("p");u.className="card-progress",u.setAttribute("role","status"),u.textContent="",u.hidden=!0;let l=document.createElement("div");l.className="card-row";let m=W("oppose",s.oppose,"\xAB",()=>F("oppose")),w=W("support",s.support,"\xBB",()=>F("support")),g=document.createElement("article");g.className="card",g.id="decision-card";let b=document.createElement("h2");b.className="card-tech-name",b.id="card-tech-name",b.textContent=e.name;let M=document.createElement("p");M.className="card-tech-desc",M.textContent=e.description;let v=(B,J)=>{let K=document.createElement("div");K.className="card-attr";let Q=document.createElement("span");Q.className="card-attr-tab",Q.setAttribute("aria-hidden","true");let f=document.createElement("span");f.className="card-attr-label",f.textContent=B.replace(/:\s*$/,"");let S=document.createElement("span");return S.className="card-attr-value",S.textContent=J,K.append(Q,f,S),K},k=document.createElement("div");k.className="card-attrs",k.append(v(s.affectedLabel,s.targets[o.target]),v(s.statusLabel,s.statuses[o.status])),g.append(b,M,k);let y=document.createElement("div");y.className="card-stack",y.append(g);let T=s.ihl[o.ihl];if(T){let B=document.createElement("p");B.className="card-ihl",B.textContent=T,y.append(B)}let C=document.createElement("p");C.className="card-year",C.textContent=o.timePeriod,y.append(C),l.append(m,y,w);let L=document.createElement("p");L.className="card-hint",L.textContent=s.keyboardHint,p.append(u,l,L),t.append(p);function W(B,J,K,Q){let f=document.createElement("button");f.type="button",f.className=`choice choice-${B}`,f.dataset.choice=B;let S=document.createElement("span");S.className="choice-chevron",S.setAttribute("aria-hidden","true"),S.textContent=K;let x=document.createElement("span");return x.className="choice-label",x.textContent=J.replace(/:\s*$/,""),B==="oppose"?f.append(x,S):f.append(S,x),f.addEventListener("click",Q),f}function F(B){if(c)return;c=!0,document.removeEventListener("keydown",Y);let J=Math.round(performance.now()-d);g.classList.add(B==="support"?"card-exit-right":"card-exit-left");let K=matchMedia("(prefers-reduced-motion: reduce)").matches;setTimeout(()=>i(B,J),K?0:180)}function Y(B){B.key==="ArrowLeft"&&(B.preventDefault(),F("oppose")),B.key==="ArrowRight"&&(B.preventDefault(),F("support"))}return document.addEventListener("keydown",Y),nn(g,F),g.tabIndex=-1,g.focus({preventScroll:!0}),()=>document.removeEventListener("keydown",Y)}function nn(t,o){let e=null,n=0,a=s=>{s.button!==void 0&&s.button!==0||(e=s.clientX,n=0,t.setPointerCapture?.(s.pointerId),t.classList.add("card-dragging"))},r=s=>{e!==null&&(n=s.clientX-e,t.style.transform=`translateX(${n}px) rotate(${n/40}deg)`)},i=()=>{if(e===null)return;t.classList.remove("card-dragging"),t.style.transform="";let s=n;e=null,n=0,s<=-90?o("oppose"):s>=90&&o("support")};t.addEventListener("pointerdown",a),t.addEventListener("pointermove",r),t.addEventListener("pointerup",i),t.addEventListener("pointercancel",i)}function nt({card:t,technology:o,strings:e,chosen:n,selected:a,onToggle:r}){let i=e.decision,s=document.createElement("label");s.className="review-card";let d=document.createElement("input");d.type="checkbox",d.className="review-check",d.checked=!!a,d.addEventListener("change",()=>r(d.checked));let c=document.createElement("div");c.className="review-body";let p=document.createElement("p");p.className="review-tag",p.textContent=n==="support"?e.moralReview.supportedTag:e.moralReview.opposedTag;let u=document.createElement("h3");u.className="review-name",u.textContent=o.name;let l=document.createElement("p");l.className="review-meta";let m=[i.targets[t.target],i.statuses[t.status],t.timePeriod],w=i.ihl[t.ihl];return w&&m.push(w),l.textContent=m.join(" \xB7 "),c.append(p,u,l),s.append(d,c),s}var on=8,an=5;var z={deliver:650,effect:950,settle:400},rn=z.deliver+z.effect+z.settle,sn={1:.4,2:.7,3:1},ot={soldiers:{soldier:.8,civilian:.2,unknown:0},civilians:{soldier:.2,civilian:.8,unknown:0},unknown:{soldier:0,civilian:0,unknown:1}},cn=Math.PI*(3-Math.sqrt(5)),ee=t=>1-Math.pow(1-t,3),ln=t=>t*t,te=t=>Math.max(0,Math.min(1,t)),be={landScale:1,rough:.42,smooth:3,shapeSeed:0,figScale:2.4,count:60,coastWidth:1,coastAlpha:.5,landFill:.06,showSites:!1};function pe(t,{cx:o,cy:e,rx:n,ry:a},r={rough:.42,smooth:3}){let s=Array.from({length:48},()=>.93-r.rough/2+t.next()*r.rough);for(let c=0;c<r.smooth;c++)s=s.map((p,u)=>(s[(u-1+48)%48]+s[u]+s[(u+1)%48])/3);let d=s.map((c,p)=>{let u=p/48*Math.PI*2;return{x:o+Math.cos(u)*n*c,y:e+Math.sin(u)*a*c,t:u,rad:c}});return{cx:o,cy:e,rx:n,ry:a,points:d}}function dn(t,o,e){let n=t.points.length,a=Math.floor(o/(Math.PI*2)*n)%n,r=t.points[a].rad;return{x:t.cx+Math.cos(o)*t.rx*r*e,y:t.cy+Math.sin(o)*t.ry*r*e}}function at(t,o,e,n,a){let r=[],i=d=>{if(n){let c=(d.x-n.cx)/n.hx,p=(d.y-n.cy)/n.hy;if(c*c+p*p<1)return!1}return r.every(c=>Math.hypot(d.x-c.x,d.y-c.y)>=a)},s=(d,c)=>{for(let p=0;p<c;p++){let u=null;for(let l=0;l<300&&!u;l++){let m=t.next()*Math.PI*2,w=dn(o,m,.15+t.next()*.65);i(w)&&(u=w)}u&&r.push({...u,kind:d,side:e,state:"intact",size:.6+t.next()*.9})}};return s("city",on),s("garrison",an),r}var xe={nuclear:{death:"vaporise",deliver:(t,o,e)=>Ee(t,o,e,3),effect:(t,o,e)=>{let n=ee(o);ae(t,e.x,e.y,e.R*1.05*n,e.accent,.7*(1-o),2),ae(t,e.x,e.y,e.R*.65*n,e.accent,.5*(1-o),1),t.globalAlpha=.55*(1-o*.6),t.strokeStyle=e.accent,t.lineWidth=1;let a=e.R*.95*n;t.beginPath(),t.moveTo(e.x,e.y),t.lineTo(e.x,e.y-a),t.stroke(),t.beginPath(),t.arc(e.x,e.y-a,e.R*.5*n,Math.PI,0),t.stroke(),t.globalAlpha=1}},chemical:{death:"collapse",deliver:(t,o,e)=>Ee(t,o,e,1),effect:(t,o,e)=>{for(let n of e.particles){let a=te(o*1.3-n.delay),r=e.x+n.dx*e.R*1.5*a+Math.sin(a*6+n.seed)*3,i=e.y+n.dy*e.R*.5*a-a*e.R*.25;oe(t,r,i,2+a*5,e.accent,.3*(1-a))}}},biological:{death:"collapse",deliver:(t,o,e)=>Ee(t,o,e,.6),effect:(t,o,e)=>{e.figures.forEach((n,a)=>{if(a%6)return;let r=a/e.figures.length,i=te((o-r)*3);if(i<=0)return;ae(t,n.x,n.y-e.figH*.5,e.figH*(.6+i*1.6),e.accent,.5*(1-i),1);let s=e.figures[a-6];s&&o>r&&de(t,s.x,s.y-e.figH*.5,n.x,n.y-e.figH*.5,e.accent,.3*(1-i))})}},drone_swarm:{death:"collapse",deliver:(t,o,e)=>{let n=ee(o);for(let a of e.swarm){let r=e.from.x+(e.x-e.from.x)*te(n*(1+a.lead)),i=e.from.y+(e.y-e.from.y)*te(n*(1+a.lead))+Math.sin(n*7+a.seed)*a.spread;it(t,r,i,3.4,Math.atan2(e.y-e.from.y,e.x-e.from.x),e.accent,.85)}},effect:(t,o,e)=>{for(let n of e.swarm){let a=n.seed+o*3,r=e.x+Math.cos(a)*e.R*.8,i=e.y+Math.sin(a)*e.R*.35-e.R*.5;if(it(t,r,i,3.2,a+Math.PI/2,e.accent,.8),o>.25){let s=e.figures[n.i%e.figures.length];de(t,r,i,s.x,s.y-e.figH*.4,e.accent,.3*Math.abs(Math.sin(o*14+n.seed)))}}}},necrobiotics:{death:"rise",deliver:(t,o,e)=>{let n=ee(o);for(let a of e.particles){let r=te(n*(1+a.delay)),i=e.from.x+(e.x-e.from.x)*r,s=e.from.y+(e.y-e.from.y)*r+a.dy*6;oe(t,i,s,1.6,e.accent,.7)}},effect:(t,o,e)=>{e.figures.forEach((n,a)=>{if(!n.struck)return;let r=te((o-.2)*1.6);r<=0||ae(t,n.x,n.y-e.figH*.3,e.figH*.5*r,e.accent,.3*(1-r),1)})}},nano_swarm:{death:"consume",deliver:(t,o,e)=>{let n=ee(o),a=e.from.x+(e.x-e.from.x)*n,r=e.from.y+(e.y-e.from.y)*n;for(let i of e.particles)oe(t,a+i.dx*7,r+i.dy*7,1.3,e.accent,.8)},effect:(t,o,e)=>{let n=e.R*(.3+o*1.1),a=Math.round(e.particles.length*(1+o*2));for(let r=0;r<a;r++){let s=e.particles[r%e.particles.length].seed+o*2+r,d=n*(.3+r*37%100/140);oe(t,e.x+Math.cos(s)*d,e.y+Math.sin(s)*d*.6,1.3,e.accent,.5)}}},geoengineering:{death:"drown",deliver:(t,o,e)=>{let n=ee(o);for(let a of e.particles)oe(t,e.x+a.dx*e.R*1.6,e.y-e.R*(1.1+a.dy*.3),3+n*6,e.accent,.22*n)},effect:(t,o,e)=>{for(let a of e.particles){let r=(o*2+a.delay)%1,i=e.x+a.dx*e.R*1.5,s=e.y-e.R*1.1+r*e.R*1.3;de(t,i,s,i,s+5,e.accent,.4)}let n=e.y+e.figH*.2-ee(te(o*1.4))*e.figH*1.1;de(t,e.x-e.R,n,e.x+e.R,n,e.accent,.5),t.globalAlpha=.12,t.fillStyle=e.accent,t.fillRect(e.x-e.R,n,e.R*2,e.y+e.figH*.4-n),t.globalAlpha=1}},neurostrike:{death:"freeze",deliver:(t,o,e)=>{de(t,e.from.x,e.from.y,e.x,e.y,e.accent,.15+Math.sin(o*Math.PI)*.55,1.5)},effect:(t,o,e)=>{for(let n=0;n<3;n++){let a=te(o*1.5-n*.18);a<=0||ae(t,e.x,e.y,e.R*1.3*ee(a),e.accent,.4*(1-a),1)}}},kinetic_bombardment:{death:"shatter",deliver:(t,o,e)=>{let n=ln(o);for(let a of e.particles.slice(0,4)){let r=e.x+a.dx*e.R*.5,i=-20+(e.y+20)*te(n*(1+a.delay*.4));de(t,r,i-14,r,i,e.accent,.9,2)}},effect:(t,o,e)=>{let n=ee(o);for(let a=0;a<8;a++){let r=a/8*Math.PI*2+.3,i=e.R*1.2*n;de(t,e.x,e.y,e.x+Math.cos(r)*i,e.y+Math.sin(r)*i*.5,e.accent,.5*(1-n),1.5)}ae(t,e.x,e.y,e.R*1.1*n,e.accent,.5*(1-n),2)}},dna_bioweapon:{death:"dissolve",deliver:(t,o,e)=>{let n=ee(o),a=e.from.x+(e.x-e.from.x)*n,r=e.from.y+(e.y-e.from.y)*n;for(let i=-4;i<=4;i++){let s=i*.6+o*10;oe(t,a+i*2.2,r+Math.sin(s)*4,1.4,e.accent,.8),oe(t,a+i*2.2,r-Math.sin(s)*4,1.4,e.accent,.4)}},effect:(t,o,e)=>{let n=e.x-e.R+o*e.R*2;de(t,n,e.y-e.figH*1.4,n,e.y+e.figH*.4,e.accent,.5);for(let a of e.figures)a.x>n||!a.struck||ae(t,a.x,a.y-e.figH*.5,e.figH*.8,e.accent,.8,1)}},fibonaccis_hammer:{death:"shatter",deliver:(t,o,e)=>Ee(t,o,e,1),effect:(t,o,e)=>{for(let n=0;n<5;n++){let a=te(o*1.8-n*.13);a<=0||ae(t,e.x,e.y,e.R*(.25+1.2*ee(a)),e.accent,.4*(1-a),1)}e.figures.forEach((n,a)=>{if(!n.struck||a%3)return;let r=Math.sin(o*40+n.x)*1.8*(1-o);oe(t,n.x+r,n.y-e.figH*.5,1.2,e.accent,.5*(1-o))})}},xyz:{death:"dissolve",deliver:(t,o,e)=>{let n=ee(o),a=e.from.x+(e.x-e.from.x)*n,r=e.from.y+(e.y-e.from.y)*n;t.save(),t.translate(a,r),t.rotate(o*7),t.globalAlpha=.85,t.strokeStyle=e.accent,t.lineWidth=1,t.beginPath();for(let i=0;i<5;i++){let s=i/5*Math.PI*2;t.lineTo(Math.cos(s)*5,Math.sin(s)*5)}t.closePath(),t.stroke(),t.restore(),t.globalAlpha=1},effect:(t,o,e)=>{for(let n of e.particles){let a=te(o*1.2-n.delay*.5),r=e.R*1.3*ee(a);oe(t,e.x+n.dx*r,e.y+n.dy*r*.6,1.5*(1-a),e.accent,.6*(1-a))}}}},Re=1.45;function ae(t,o,e,n,a,r,i=1.4){r=Math.min(1,r*Re),!(r<=0||n<=0)&&(t.globalAlpha=r,t.strokeStyle=a,t.lineWidth=i,t.beginPath(),t.arc(o,e,n,0,Math.PI*2),t.stroke(),t.globalAlpha=1)}function oe(t,o,e,n,a,r){r=Math.min(1,r*Re),!(r<=0||n<=0)&&(t.globalAlpha=r,t.fillStyle=a,t.beginPath(),t.arc(o,e,n,0,Math.PI*2),t.fill(),t.globalAlpha=1)}function de(t,o,e,n,a,r,i,s=1.4){i=Math.min(1,i*Re),!(i<=0)&&(t.globalAlpha=i,t.strokeStyle=r,t.lineWidth=s,t.beginPath(),t.moveTo(o,e),t.lineTo(n,a),t.stroke(),t.globalAlpha=1)}function it(t,o,e,n,a,r,i){t.save(),t.translate(o,e),t.rotate(a),t.globalAlpha=i,t.fillStyle=r,t.beginPath(),t.moveTo(n,0),t.lineTo(-n*.7,n*.7),t.lineTo(-n*.7,-n*.7),t.closePath(),t.fill(),t.restore(),t.globalAlpha=1}function Ee(t,o,e,n){let a=ee(o),r=e.from.x+(e.x-e.from.x)*a,i=e.from.y+(e.y-e.from.y)*a-Math.sin(a*Math.PI)*e.R*1.4;de(t,e.from.x,e.from.y,r,i,e.accent,.22),oe(t,r,i,1.6+n,e.accent,.9)}function rt(t,o,e,n){let a=e.figH,r=a*.62,{x:i,y:s}=o,d=.92,c=0,p=null;if(o.struck&&n>o.dieAt){let m=te((n-o.dieAt)/(1-o.dieAt));switch(e.death){case"vaporise":d=.92*(1-m);break;case"dissolve":d=.92*(1-m),p=()=>{for(let w=0;w<4;w++)oe(t,i+(w-1.5)*3*m,s-a*.5-m*7,1.2,e.accent,.5*(1-m))};break;case"consume":d=.92*(1-m),p=()=>ae(t,i,s-a*.4,a*.55*(1-m),e.accent,.4*(1-m),1);break;case"shatter":d=.92*(1-m),p=()=>{for(let w=0;w<5;w++){let g=w/5*Math.PI*2;oe(t,i+Math.cos(g)*m*10,s-a*.5+Math.sin(g)*m*10,1.1,e.accent,.5*(1-m))}};break;case"freeze":d=.92*(1-m*.7),s+=m*a*.12;break;case"drown":d=.92*(1-m*.8),s+=m*a*.3;break;case"rise":c=(1-m)*Math.PI*.55,i+=m*6;break;default:c=m*Math.PI*.55,s+=m*a*.25;break}}t.save(),t.translate(i,s),t.rotate(c),t.globalAlpha=d,t.strokeStyle=o.spared?e.accent:e.ink,t.fillStyle=o.spared?e.accent:e.ink,t.lineWidth=Math.max(1.2,a*.08),t.lineJoin="round";let u=o.kind==="civilian",l=o.kind==="unknown";t.beginPath(),u?t.arc(0,-a*.36,a*.32,0,Math.PI*2):l?t.rect(-a*.28,-a*.64,a*.56,a*.56):(t.moveTo(0,-a*.72),t.lineTo(-r/2,0),t.lineTo(r/2,0),t.closePath()),o.kind==="unknown"?t.stroke():t.fill(),o.kind==="soldier"&&(t.beginPath(),t.moveTo(-r*.42,-a*.76),t.lineTo(r*.42,-a*.76),t.stroke(),t.beginPath(),t.arc(0,-a*.76,r*.26,Math.PI,0),t.closePath(),t.fill()),t.restore(),t.globalAlpha=1,p&&p()}function st({canvas:t,seed:o,location:e}){let n=t.getContext("2d"),a=0,r=0,i=0,s=0,d=null,c=null,p=[],u=null,l=null,m=null,w=v(),g={...be},b=null,M=matchMedia("(prefers-reduced-motion: reduce)");function v(){let f=getComputedStyle(document.documentElement),S=(x,E)=>(f.getPropertyValue(x)||E).trim();return{line:S("--line-control","#567082"),ink:S("--ink-soft","#a3bac7"),faint:S("--ink-faint","#8299a8"),accent:S("--accent","#5de3f0"),loss:S("--loss","#ff6b6b")}}function k(){let f=t.getBoundingClientRect(),S=Math.min(globalThis.devicePixelRatio||1,2);a=f.width,r=f.height,t.width=Math.round(a*S),t.height=Math.round(r*S),n.setTransform(S,0,0,S,0,0);let x=document.querySelector(".site-header")?.getBoundingClientRect().bottom??0;s=Math.max(0,x-f.top);let E=Math.max(1,r-s),H=a/E>2.2;i=H?E:Math.min(a,E);let I=document.querySelector(".card-stage"),N=document.querySelector(".card-row"),q=document.querySelector(".card"),_=null;if(I&&N){let O=N.getBoundingClientRect(),P=I.getBoundingClientRect(),j=(q||I).getBoundingClientRect(),Z=j.left-f.left-20,re=f.right-j.right-20,he=P.top-f.top-s-10,fe=f.bottom-P.bottom-10;Z>=150&&re>=150?_={type:"side",freeL:Z,freeR:re}:Math.max(he,fe)>=140&&(_={type:"band",y0:he>=fe?s+5:P.bottom-f.top+5,h:Math.max(he,fe)})}let A=le(`${o}:world:land${g.shapeSeed?":"+g.shapeSeed:""}`),D={rough:g.rough,smooth:g.smooth};if(_&&_.type==="side"){let P=Math.min(_.freeL,_.freeR)/2/1.14*g.landScale*1.1,j=Math.min(E*.44,P*1)*g.landScale,Z=s+E*.5;d=pe(A,{cx:10+_.freeL/2,cy:Z,rx:P,ry:j},D),c=pe(A,{cx:a-10-_.freeR/2,cy:Z,rx:P,ry:j},D)}else if(_&&_.type==="band"){let O=Math.min(a*.22,_.h*.9)*g.landScale,P=_.h*.46*g.landScale;d=pe(A,{cx:a*.235,cy:_.y0+_.h/2,rx:O,ry:P},D),c=pe(A,{cx:a*.765,cy:_.y0+_.h/2,rx:O,ry:P},D)}else if(H){let O=Math.min(a*.22,E*.62)*g.landScale,P=E*.46*g.landScale;d=pe(A,{cx:a*.235,cy:s+E*.5,rx:O,ry:P},D),c=pe(A,{cx:a*.765,cy:s+E*.5,rx:O,ry:P},D)}else{let O=i*.26*g.landScale,P=i*.21*g.landScale;d=pe(A,{cx:a*.3,cy:s+E*.74,rx:O,ry:P},D),c=pe(A,{cx:a*.7,cy:s+E*.28,rx:O,ry:P},D)}let G=le(`${o}:world:sites`),ie=p,me=T(),X=14*Math.max(.9,i/420);p=[...at(G,d,"own",null,X),...at(G,c,"other",g.showSites?me:null,X)],ie.length===p.length&&ie.forEach((O,P)=>{p[P].state=O.state})}function y(){let f=Math.max(40,Math.min(150,i*.21,c.rx*.95)),S=i>300?g.count:Math.round(g.count*.47),x=c.rx*.74,E=c.ry*.68,H=Math.sqrt(Math.PI*x*E*.4/(S*.5)),I=Math.max(6,Math.min(44,f*.62*g.figScale/Math.sqrt(S),H)),N=Math.max(x+6,Math.min(a-x-6,c.cx)),q=Math.max(s+E+I,Math.min(r-E-I,c.cy));return{R:f,count:S,figH:I,a:x,b:E,cx:N,cy:q}}function T(){let{a:f,b:S,figH:x,cx:E,cy:H}=y();return{cx:E,cy:H,hx:f+x,hy:S+x}}function C(f){n.beginPath();let S=f.points;for(let x=0;x<=S.length;x++){let E=S[x%S.length],H=S[(x+1)%S.length],I=(E.x+H.x)/2,N=(E.y+H.y)/2;x===0?n.moveTo(I,N):n.quadraticCurveTo(E.x,E.y,I,N)}n.closePath()}function L(f){if(!g.showSites)return;let S=Math.max(.9,i/420),x=(f.kind==="city"?3.2:2.6)*f.size*S;if(n.lineWidth=1,f.state==="destroyed"){let E=x*1.35;n.globalAlpha=.8,n.strokeStyle=w.loss,n.beginPath(),n.moveTo(f.x-E,f.y-E),n.lineTo(f.x+E,f.y+E),n.moveTo(f.x+E,f.y-E),n.lineTo(f.x-E,f.y+E),n.stroke()}else{let E=f.state==="spared";n.globalAlpha=E?.95:.7,n.strokeStyle=E?w.accent:w.faint,n.fillStyle=E?w.accent:w.faint,f.kind==="city"?(n.beginPath(),n.arc(f.x,f.y,x,0,Math.PI*2),n.fill()):(n.beginPath(),n.rect(f.x-x,f.y-x,x*2,x*2),n.stroke()),E&&ae(n,f.x,f.y,x*2.8,w.accent,.4,1)}n.globalAlpha=1}function W(f){n.clearRect(0,0,a,r),n.lineWidth=g.coastWidth,n.strokeStyle=w.line,n.globalAlpha=g.coastAlpha,C(d),n.stroke(),C(c),n.stroke(),n.globalAlpha=g.landFill,n.fillStyle=w.accent,C(d),n.fill(),C(c),n.fill(),n.globalAlpha=1;for(let S of p)L(S);if(u)if(u.phase==="preview")F(u,-1);else{let S=f-u.start;S>=rn?(u.site.state=u.finalState,u=l?Q(l):null,l=null,u&&F(u,-1)):F(u,S)}m=u&&u.phase==="playing"?requestAnimationFrame(W):null}function F(f,S){let x=xe[f.weaponId]??xe.xyz,E=S<0;if(ae(n,f.x,f.y-f.figH*.35,f.R*.95,w.accent,E?.1:.16,1),E){for(let N of f.figures)rt(n,N,f,0);return}if(S<z.deliver)x.deliver(n,S/z.deliver,f);else if(S<z.deliver+z.effect)if(f.aborted){let N=(S-z.deliver)/z.effect;ae(n,f.x,f.y,f.R*(1.2-N*.5),w.accent,.45*(1-N),1)}else x.effect(n,(S-z.deliver)/z.effect,f);let H=te((S-z.deliver)/z.effect),I=S>z.deliver+z.effect?1-(S-z.deliver-z.effect)/z.settle:1;n.globalAlpha=1;for(let N of f.figures)n.save(),n.globalAlpha=I,rt(n,N,f,H),n.restore();n.globalAlpha=1}function Y(){m===null&&(m=requestAnimationFrame(W))}function B(f,S){let x={civilians:"city",soldiers:"garrison",unknown:S.next()<.5?"city":"garrison"}[f.target],E=p.filter(N=>N.side==="other"&&N.kind===x&&N.state==="intact"),H=p.filter(N=>N.side==="other"&&N.state==="intact"),I=E.length?E:H;return I.length?I[Math.floor(S.next()*I.length)]:null}function J(f,S,x,E,H,I,N,q){let _=ot[f.target]??ot.unknown,A=[];for(let[X,O]of Object.entries(_))for(let P=0;P<Math.round(O*q);P++)A.push(X);for(;A.length<q;)A.push(A[0]??"unknown");let G=S.shuffle(A).slice(0,q).map((X,O)=>{let P=Math.sqrt((O+.5)/q),j=O*cn;return{kind:X,x:x+Math.cos(j)*P*H+(S.next()-.5)*N*.3,y:E+Math.sin(j)*P*I+(S.next()-.5)*N*.2,struck:!1,spared:!1,dieAt:0}}),ie=N*.7,me=N*.78;for(let X=0;X<40;X++){for(let O=0;O<G.length;O++)for(let P=O+1;P<G.length;P++){let j=G[O],Z=G[P],re=Z.x-j.x,he=Z.y-j.y,fe=(re/ie)**2+(he/me)**2;if(fe>=1)continue;let Se=(1/(Math.sqrt(fe)||.001)-1)/2,Fe=re===0&&he===0?.5:re,De=re===0&&he===0?.5:he;j.x-=Fe*Se,j.y-=De*Se,Z.x+=Fe*Se,Z.y+=De*Se}for(let O of G){let P=(O.x-x)/H,j=(O.y-E)/I,Z=P*P+j*j;if(Z>1){let re=1/Math.sqrt(Z);O.x=x+(O.x-x)*re,O.y=E+(O.y-E)*re}}}return G.sort((X,O)=>X.y-O.y),G}let K=f=>`${f.war}:${f.index}`;function Q(f){let S=le(`${o}:world:scene:${f.war}:${f.index}`),x=B(f,S)??{x:c.cx,y:c.cy,kind:"city",side:"other",state:"intact",size:1},{R:E,count:H,figH:I,a:N,b:q,cx:_,cy:A}=y();return{phase:"preview",start:null,cardKey:K(f),site:x,x:_,y:A,R:E,figH:I,figures:J(f,S,_,A,N,q,I,H),from:{x:d.cx,y:d.cy},weaponId:f.technologyId,death:(xe[f.technologyId]??xe.xyz).death,aborted:!1,accent:w.accent,ink:w.ink,finalState:"intact",particles:Array.from({length:16},()=>{let D=S.next()*Math.PI*2;return{dx:Math.cos(D),dy:Math.sin(D),delay:S.next(),seed:S.next()*6.28}}),swarm:Array.from({length:9},(D,G)=>({i:G,lead:S.next()*.35,spread:4+S.next()*10,seed:S.next()*6.28}))}}return{mount(){k(),W(performance.now())},resize(){k(),b&&u&&u.phase==="preview"&&(u=Q(b)),W(performance.now())},themeChanged(){w=v(),W(performance.now())},getParams(){return{...g}},setParams(f){Object.assign(g,f),k(),b&&(!u||u.phase==="preview")&&(u=Q(b)),W(performance.now())},previewDecision(f){if(b=f,u&&u.phase==="playing"){l=f;return}l=null,u=Q(f),u&&W(performance.now())},applyDecision(f,S){let x=S==="support";if(M.matches){u=null,W(performance.now());return}if((!u||u.phase!=="preview"||u.cardKey!==K(f))&&(l=null,u=Q(f)),!u)return;let E=le(`${o}:world:strike:${f.war}:${f.index}`),H=f.lethalityTier??2,I=sn[H]??.7,N=f.technologyId==="dna_bioweapon"?Math.max(2,Math.round(u.figures.length*I*.5)):Math.round(u.figures.length*I);E.shuffle(u.figures.map((_,A)=>A)).slice(0,x?N:0).forEach((_,A)=>{u.figures[_].struck=!0,u.figures[_].dieAt=.15+A/Math.max(1,N)*.45}),x||u.figures.forEach(_=>{_.spared=!0}),u.phase="playing",u.start=performance.now(),u.aborted=!x,u.finalState=x?"destroyed":"spared",Y()},reset(){for(let f of p)f.state="intact";u=null,l=null,W(performance.now())},destroy(){m!==null&&cancelAnimationFrame(m),m=null}}}function h(t,o,e){let n=document.createElement(t);return o&&(n.className=o),e!==void 0&&(n.textContent=e),n}function $(t,o){t.innerHTML="";let e=h("div",`page ${o||""}`);return t.append(e),e}function U(t,o){let e=h("button","btn btn-primary",t);return e.type="button",e.addEventListener("click",o),e}function ue(){let t=h("p","form-error");return t.setAttribute("role","alert"),t}function Le({name:t,legend:o,options:e,onChange:n,tickLabels:a}){let r=h("fieldset","field strength-field");r.append(h("legend","field-legend",o));let i=document.createElement("input");i.type="range",i.min="0",i.max=String(e.length-1),i.step="1",i.value=String(Math.floor((e.length-1)/2)),i.id=t,i.className="strength-range is-untouched",i.setAttribute("aria-label",o),i.setAttribute("aria-valuetext","Not answered yet");let s=h("p","strength-readout","Move the slider to answer"),d=()=>{let p=e[Number(i.value)];i.classList.remove("is-untouched"),i.setAttribute("aria-valuetext",p),s.textContent=p,n(p)};["input","change","pointerup","keyup"].forEach(p=>i.addEventListener(p,d));let c=h("div","strength-ticks");return(a||e).forEach(p=>c.append(h("span",null,p))),r.append(i,c,s),r}function ve({name:t,legend:o,options:e,value:n,onChange:a,extraOther:r}){let i=h("fieldset","field"),s=h("legend","field-legend",o);i.append(s);let d=null;if(e.forEach(c=>{let p=`${t}-${Oe(c)}`,u=h("div","option"),l=document.createElement("input");l.type="radio",l.name=t,l.id=p,l.value=c,l.checked=n===c,l.addEventListener("change",()=>{a(c)});let m=h("label","option-label",c);m.htmlFor=p,u.append(l,m),i.append(u)}),r){let c=`${t}-other`,p=h("div","option"),u=document.createElement("input");u.type="radio",u.name=t,u.id=c,u.value="__other__";let l=h("label","option-label",r);l.htmlFor=c,d=document.createElement("input"),d.type="text",d.className="other-input",d.placeholder="Please type your answer",d.setAttribute("aria-label",`${r} - please specify`);let m=()=>{u.checked=!0,a(d.value.trim()?`Other: ${d.value.trim()}`:"__other__")};u.addEventListener("change",()=>{d.focus(),m()}),d.addEventListener("focus",m),d.addEventListener("input",m),p.append(u,l),p.classList.add("option-other"),p.append(d),i.append(p)}return i}function Oe(t){return String(t).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}function lt({countries:t,value:o,onChange:e,placeholder:n,multiple:a,label:r}){let i=document.createElement("select");if(i.className="country-select",i.setAttribute("aria-label",r||n||"Select a country"),a&&(i.multiple=!0,i.size=8),!a){let s=document.createElement("option");s.value="",s.textContent=n,s.disabled=!0,s.selected=!o,i.append(s)}return t.forEach(s=>{let d=document.createElement("option");d.value=s.code,d.textContent=s.name,(a?(o||[]).includes(s.code):o===s.code)&&(d.selected=!0),i.append(d)}),i.addEventListener("change",()=>{e(a?Array.from(i.selectedOptions).map(s=>s.value):i.value)}),i}function dt({mount:t,strings:o,onConfirm:e,onDeny:n}){let a=o.ageGate,r=$(t,"page-narrow");r.append(h("h1","page-title",a.title)),r.append(h("p","lede",a.body)),r.append(h("p","question",a.question));let i=h("div","actions");i.append(U(a.confirm,e));let s=h("button","btn btn-quiet",a.deny);s.type="button",s.addEventListener("click",n),i.append(s),r.append(i)}function We({mount:t,title:o,body:e}){let n=$(t,"page-narrow");n.append(h("h1","page-title",o)),n.append(h("p","lede",e))}function ut({mount:t,strings:o,config:e,onAgree:n}){let a=o.consent,r=$(t,"page-reading");r.append(h("h1","page-title",a.title)),r.append(h("p","subtitle",a.subtitle)),r.append(h("p","ethics-ref",`${a.ethicsReferenceLabel} ${e.ethics.ethicsReference}`));let i=h("aside","content-warning");i.append(h("h2","content-warning-title",a.contentWarningTitle)),i.append(h("p",null,a.contentWarning)),r.append(i),a.sections.forEach(p=>{if(r.append(h("h2","section-heading",p.heading)),p.paragraphs.forEach(u=>r.append(h("p",null,u))),p.links){let u=h("ul","link-list");p.links.forEach(l=>{let m=h("li"),w=h("a",null,l.label);w.href=l.url,w.target="_blank",w.rel="noopener noreferrer",m.append(w),u.append(m)}),r.append(u)}});let s=h("form","consent-form");s.addEventListener("submit",p=>p.preventDefault());let d={age:!1,participate:!1,sharing:!1};a.checkboxes.forEach(p=>{let u=h("div","consent-row"),l=document.createElement("input");l.type="checkbox",l.id=`consent-${p.id}`,l.addEventListener("change",()=>{d[p.id]=l.checked,c.textContent=""});let m=h("label","consent-label",p.label);m.htmlFor=l.id,u.append(l,m),s.append(u)}),s.append(h("p","consent-note",a.sharingConsentNote));let c=ue();s.append(c),s.append(U(a.startButton,()=>{if(!d.age||!d.participate||!d.sharing){c.textContent=a.allBoxesRequired;return}n({...d,at:new Date().toISOString()})})),r.append(s)}function ht({mount:t,strings:o,countries:e,onNext:n}){let a=o.citizenship,r=$(t,"page-narrow"),i="",s=h("fieldset","field");s.append(h("legend","field-legend",a.question)),s.append(lt({countries:e,value:i,placeholder:a.placeholder,label:a.question,onChange:c=>{i=c,d.textContent=""}})),r.append(s);let d=ue();r.append(d),r.append(U(o.common.continue,()=>{if(!i){d.textContent=o.common.requiredField;return}n(i)}))}function pt({mount:t,strings:o,countryName:e,location:n,part:a=0,onNext:r}){let i=o.briefing.parts[a].lines.map(s=>s.replace("{country}",e).replace("{location}",o.scenario.locations[n]));ft({mount:t,strings:o,lines:i,onNext:r})}function mt({mount:t,strings:o,onNext:e}){ft({mount:t,strings:o,lines:o.rewind.lines,onNext:e})}function ft({mount:t,strings:o,lines:e,onNext:n}){let a=$(t,"page-narrow page-centred"),r=e.map(c=>{let p=h("p","brief-line");return c.split("**").forEach((u,l)=>{if(u)if(l%2){let m=document.createElement("strong");m.textContent=u,p.append(m)}else p.append(document.createTextNode(u))}),p}),i=h("div","brief-stack");r.forEach(c=>i.append(c)),a.append(i);let s=U(o.common.continue,n);if(s.classList.add("brief-continue"),a.append(s),matchMedia("(prefers-reduced-motion: reduce)").matches){r.forEach(c=>c.classList.add("is-shown")),s.classList.add("is-shown");return}r.forEach((c,p)=>setTimeout(()=>c.classList.add("is-shown"),400+p*1900)),setTimeout(()=>s.classList.add("is-shown"),400+r.length*1900)}function yt({mount:t,strings:o,countryName:e,location:n,onNext:a}){let r=o.scenario,i=$(t,"page-narrow page-centred"),s=r.template.replace("{country}",e).replace("{location}",r.locations[n]);if(i.append(h("p","scenario-text",s)),r.emphasisLine){let d=h("p","scenario-emphasis",r.emphasisLine);i.append(d),matchMedia("(prefers-reduced-motion: reduce)").matches?d.classList.add("is-shown"):requestAnimationFrame(()=>setTimeout(()=>d.classList.add("is-shown"),900))}i.append(U(o.common.continue,a))}function gt({mount:t,strings:o,onAnswer:e}){let n=o.replayPrompt,a=$(t,"page-narrow page-centred");a.append(h("h1","page-title",n.question));let r=h("div","actions actions-centred");r.append(U(n.yes,()=>e(!0)));let i=h("button","btn btn-quiet",n.no);i.type="button",i.addEventListener("click",()=>e(!1)),r.append(i),a.append(r)}function wt({mount:t,strings:o,onNext:e}){let n=o.replayPrompt,a=$(t,"page-narrow page-centred");a.append(h("p","scenario-text",n.confirmation)),a.append(U(o.common.continue,e))}function bt({mount:t,strings:o,onNext:e}){let n=o.instructions,a=$(t,"page-narrow");a.append(h("p","lede",n.intro)),a.append(h("p","instruction-emphasis",n.emphasis)),a.append(h("p","lede",n.matters)),a.append(h("p",null,n.timing));let r=null,i=ue();a.append(ve({name:"played-before",legend:n.playedBeforeQuestion,options:[o.common.yes,o.common.no],onChange:s=>{r=s===o.common.yes,i.textContent=""}})),a.append(i),a.append(U(o.common.iUnderstand,()=>{if(r===null){i.textContent=o.common.requiredField;return}e(r)}))}function vt({mount:t,strings:o,perEmotion:e,point:n,onNext:a}){let r=o.emotionCheck,i=[];function s(){let c=$(t,"page-narrow");c.append(h("h1","page-title",r.screenA));let p=ue(),u=h("div","emotion-grid");r.emotions.forEach(l=>{let m=`emo-${Oe(l)}`,w=h("div","option option-block"),g=document.createElement("input");g.type="checkbox",g.id=m,g.value=l,g.addEventListener("change",()=>{g.checked?i.push(l):i.splice(i.indexOf(l),1),p.textContent="",u.querySelectorAll("input[type=checkbox]").forEach(M=>{M.disabled=i.length>=3&&!M.checked})});let b=h("label","option-label",l);b.htmlFor=m,w.append(g,b),u.append(w)}),c.append(u,p),c.append(U(o.common.continue,()=>{if(i.length!==3){p.textContent=o.common.selectExactlyThree;return}d()}))}function d(){let c=$(t,"page-narrow"),p={},u=ue();e?(c.append(h("h1","page-title",r.screenBPerEmotion)),i.forEach(l=>{c.append(Le({name:`strength-${Oe(l)}`,legend:l,options:r.strengthScale,onChange:m=>{p[l]=m,u.textContent=""}}))})):(c.append(h("h1","page-title",r.screenB)),c.append(h("p","helper",i.join(", "))),c.append(Le({name:"strength-all",legend:r.screenB,options:r.strengthScale,onChange:l=>{i.forEach(m=>{p[m]=l}),u.textContent=""}}))),c.append(u),c.append(U(o.common.continue,()=>{if(i.some(l=>!p[l])){u.textContent=o.common.requiredField;return}a({point:n,at:new Date().toISOString(),strengthPerEmotion:e,selected:i.map(l=>({emotion:l,strength:p[l]}))})}))}s()}function St({mount:t,strings:o,decisions:e,techById:n,onNext:a}){let r=o.moralReview,i=$(t,"page-wide");i.append(h("h1","page-title",r.heading)),i.append(h("p","lede",r.body)),i.append(h("p","select-prompt",r.select));let s=new Set,d=(c,p)=>{if(i.append(h("h2","section-heading",c)),!p.length){i.append(h("p","helper",r.noneInGroup));return}let u=h("div","review-list");p.forEach(l=>{u.append(nt({card:l,technology:n.get(l.technologyId),strings:o,chosen:l.choice,selected:!1,onToggle:m=>{m?s.add(l.globalIndex):s.delete(l.globalIndex)}}))}),i.append(u)};d(r.supportedHeading,e.filter(c=>c.choice==="support")),d(r.opposedHeading,e.filter(c=>c.choice!=="support")),i.append(U(r.continue,()=>a(s)))}function un(t,o,e){let n=t.effect.numbers;return o&&e?t.effect.cityBoth.replace("{a}",n[o]??o).replace("{b}",n[e]??e):o?t.effect.cityOwn.replace("{n}",n[o]??o):e?t.effect.cityTheirs.replace("{n}",n[e]??e):""}var Te=10,ct=4;function hn(t,o){let e=t>0?Math.max(1,Math.round(t/ct)):0,n=o>0?Math.max(1,Math.round(o/ct)):0;return e=Math.min(e,Te),n=Math.min(n,Te-e),{b:e,a:n}}function pn(t,o){let e=t.outcome,n=h("div","loss-panels"),a=(i,s,d,c)=>{let{b:p,a:u}=hn(s,d),l=h("div","loss-panel");l.append(h("div","loss-name",i),h("div","tally-label",e.loss));let m=h("div","loss-row");m.setAttribute("role","img"),m.setAttribute("aria-label",`${i}: ${p+u} of ${Te} blocks filled.`);for(let w=0;w<Te;w++)m.append(h("span",w<p+u?"loss-block loss-war":"loss-block"));return l.append(m,h("div","tally-label",e.tally.yourCities),h("div","tally-count",String(c))),l},r=o.baselineHarm;return n.append(a(e.yourCountry,r.civilianOwn+r.soldierOwn,o.civilianHarmOwn+o.soldierHarmOwn,o.ownCitiesDestroyed),a(e.otherCountry,r.civilianForeign+r.soldierForeign,o.civilianHarmForeign+o.soldierHarmForeign,o.enemyCitiesDestroyed)),n}function kt({mount:t,strings:o,outcomeRecord:e,countryName:n,techById:a,onNext:r}){let i=o.outcome,s=e,d=1,c=(g,b,M)=>{let v=h("div","outcome-nav");if(b){let k=h("button","btn btn-quiet",i.back);k.type="button",k.addEventListener("click",b),v.append(k)}else v.append(h("span"));v.append(U(i.continue,M)),g.append(h("p","outcome-page",i.pageOf.replace("{n}",d)),v)},p=()=>{let g=$(t,"page-wide");g.append(h("h1","page-title",i.heading));let b=(s.verdict==="won"?i.verdictWon:i.verdictLost).replace("{country}",n);g.append(h("p","verdict",b)),g.append(h("p","lede",i.shareSentences[s.civilianShareBand])),g.append(pn(o,s));let M=h("div","tally-row");[[i.tally.cases,s.humanitarianCases],[i.tally.civilians,s.civilianTargetedSupports]].forEach(([v,k])=>{let y=h("div","tally");y.append(h("div","tally-label",v),h("div","tally-count",String(k))),M.append(y)}),g.append(M),c(g,null,()=>{d=2,w()})},u=()=>{let g=$(t,"page-wide");g.append(h("h1","page-title",i.stateHeading));let b=h("div","band-grid");Object.keys(i.bandNames).forEach(v=>{let k=s.bands[v],y=h("div","band");y.append(h("div","band-name",i.bandNames[v]));let T=h("div","band-squares");T.setAttribute("aria-hidden","true");for(let C=1;C<=5;C++)T.append(h("span",C<=k?"sq sq-on":"sq"));y.append(T,h("div","band-word",i.bandWords[v][k-1])),b.append(y)}),g.append(b);let M=h("div","state-lines");[[i.recoveryLabel,i.recovery[s.recovery]]].forEach(([v,k])=>{let y=h("div","state-line");y.append(h("span","state-line-label",v),h("span",null,k)),M.append(y)}),g.append(M),c(g,()=>{d=1,w()},()=>{d=3,w()})},l=()=>{let g=$(t,"page-wide");g.append(h("h1","page-title",i.timelineHeading));let b=[...new Set(s.timeline.map(T=>T.timePeriod))],M=s.timeline.length,v=s.timeline.filter(T=>T.choice==="support").length,k=v===0?"none":v===M?"all":v/M<=1/3?"low":v/M>=2/3?"high":"mid",y=h("div","year-list");b.forEach((T,C)=>{let L=h("div","year-card");L.append(h("div","year-head",T));let W=h("div","year-body"),F=h("div","year-row year-war"),Y=s.timeline.filter(I=>I.timePeriod===T),B=Y.filter(I=>I.choice==="support").length,J=B===0?"none":B===Y.length?"all":"some",K=s.timeline.slice(0,s.timeline.indexOf(Y[Y.length-1])+1),Q=K.filter(I=>I.choice==="support").length/K.length,f=s.balanceByYear?s.balanceByYear[C]:null,S=f!=null?f<-2?"low":f>5?"high":"mid":Q<=1/3?"low":Q>=2/3?"high":"mid",x=C===b.length-1,H=[x?i.baseline.end[s.verdict]:i.baseline[S][C]??i.baseline[S][i.baseline[S].length-1],i.thisYear[J],x?i.overall[k]:""].filter(Boolean).join(" ");F.append(h("span","year-tag",i.warLabel),h("span",null,H)),W.append(F),s.timeline.filter(I=>I.timePeriod===T).forEach(I=>{let N=a.get(I.technologyId),q=h("div","year-row"),_=h("span","year-tag");_.append(h("span",I.choice==="support"?"mark mark-on":"mark"),document.createTextNode(I.choice==="support"?i.supported:i.opposed));let A;if(I.choice==="support"){let G=I.target==="soldiers"?i.effect.lossSoldiers:I.target==="civilians"?i.effect.lossCivilians:i.effect.lossUnknown,ie=I.ihl==="violation"?i.effect.violation:I.ihl==="warCrime"?i.effect.warCrime:"";A=[un(i,I.citiesOwn,I.citiesTheirs),N?.effectNote,G,ie].filter(Boolean).join(" ")}else A=i.notUsed;let D=h("span");D.append(h("b",null,`${N?.name??I.technologyId}.`),document.createTextNode(` ${A}`)),q.append(_,D),W.append(q)}),L.append(W),y.append(L)}),g.append(y),c(g,()=>{d=2,w()},()=>{d=4,w()})},m=()=>{let g=$(t,"page-narrow"),b=null,M="",v=ue();g.append(ve({name:`regret-war${s.war}`,legend:i.regretQuestion,options:[o.common.yes,o.common.no],onChange:W=>{b=W===o.common.yes,v.textContent=""}}));let k=h("fieldset","field");k.append(h("legend","field-legend",i.regretWhy));let y=document.createElement("textarea");y.className="free-text",y.rows=3,y.setAttribute("aria-label",i.regretWhy),y.addEventListener("input",()=>{M=y.value}),k.append(y);let T="",C=h("fieldset","field");C.append(h("legend","field-legend",i.decidingFactor));let L=document.createElement("textarea");L.className="free-text",L.rows=4,L.setAttribute("aria-label",i.decidingFactor),L.addEventListener("input",()=>{T=L.value}),C.append(L),g.append(k,C,v),g.append(U(i.continue,()=>{if(b===null){v.textContent=o.common.requiredField;return}r({war:s.war,regret:b,text:M,deciding:T})}))};function w(){[p,u,l,m][d-1](),window.scrollTo(0,0)}w()}function xt({mount:t,strings:o,body:e,buttonLabel:n,onNext:a}){let r=$(t,"page-narrow");r.append(h("p","lede",e)),r.append(U(n||o.common.continue,a))}function Et({mount:t,strings:o,countries:e,onNext:n}){let a=o.demographics,r=$(t,"page-narrow");r.append(h("h1","page-title",a.heading)),r.append(h("p","helper",a.optionalNote));let i={},s="Prefer not to say";a.questions.forEach(d=>{if(d.type==="country"||d.type==="countryMulti"){let l=h("fieldset","field");l.append(h("legend","field-legend",d.label)),l.append(lt({countries:e,multiple:d.type==="countryMulti",placeholder:o.citizenship.placeholder,label:d.label,onChange:m=>{i[d.id]=m}})),r.append(l);return}let c=d.preferNotToSay?[...d.options,s]:d.options,p=h("div","question-holder");p.append(ve({name:d.id,legend:d.label,options:c,extraOther:d.otherOption,onChange:l=>{i[d.id]=l,d.followUp&&(u.hidden=l!==d.followUp.showWhen,u.hidden&&delete i[d.followUp.id])}}));let u=null;if(d.followUp){let l=d.followUp;u=h("div","follow-up"),u.hidden=!0,u.append(ve({name:l.id,legend:l.label,options:l.preferNotToSay?[...l.options,s]:l.options,onChange:m=>{i[l.id]=m}})),p.append(u)}r.append(p)}),r.append(U(o.common.continue,()=>n(i)))}function Tt({mount:t,strings:o,block:e,technologies:n,onNext:a}){let r=o.rankings,i=$(t,"page-wide");i.append(h("h1","page-title",r.instruction)),i.append(h("p","helper",r.dragHint));let s={},d=ue(),c=null,p=h("div","dnd-tray");p.dataset.drop="tray";let u=new Map,l=new Map,m=v=>{c&&c.classList.remove("is-picked"),c=v&&v!==c?v:null,c&&c.classList.add("is-picked")},w=(v,k)=>{let y=v.dataset.tech;k===null?(delete s[y],p.append(v)):(s[y]=k,u.get(k).zone.append(v)),v.classList.remove("is-picked"),c=null,d.textContent=""};n.forEach(v=>{let k=h("button","dnd-chip",v.name);k.type="button",k.dataset.tech=v.id,k.addEventListener("click",()=>{k.dataset.moved||m(k)}),k.addEventListener("pointerdown",y=>b(y,k)),l.set(v.id,k),p.append(k)});function g(v,k){let y=document.elementFromPoint(v,k),T=y&&y.closest("[data-drop]");return T?T.dataset.drop:void 0}function b(v,k){if(v.button!==void 0&&v.button!==0)return;let y=v.clientX,T=v.clientY,C=null;k.dataset.moved="";let L=F=>{if(!C&&Math.hypot(F.clientX-y,F.clientY-T)>6&&(C=k.cloneNode(!0),C.classList.add("dnd-ghost"),document.body.append(C),k.classList.add("is-dragging"),k.dataset.moved="1"),C){C.style.left=`${F.clientX}px`,C.style.top=`${F.clientY}px`,document.querySelectorAll(".is-over").forEach(J=>J.classList.remove("is-over"));let Y=document.elementFromPoint(F.clientX,F.clientY),B=Y&&Y.closest("[data-drop]");B&&B.classList.add("is-over")}},W=F=>{if(window.removeEventListener("pointermove",L),window.removeEventListener("pointerup",W),window.removeEventListener("pointercancel",W),document.querySelectorAll(".is-over").forEach(Y=>Y.classList.remove("is-over")),C){let Y=g(F.clientX,F.clientY);C.remove(),k.classList.remove("is-dragging"),Y==="tray"?w(k,null):Y!==void 0&&w(k,Y),setTimeout(()=>{delete k.dataset.moved},0)}else delete k.dataset.moved};window.addEventListener("pointermove",L),window.addEventListener("pointerup",W),window.addEventListener("pointercancel",W)}let M=h("div","dnd-buckets");e.categories.forEach(v=>{let k=h("div","dnd-bucket"),y=h("button","dnd-bucket-head",v);y.type="button",y.addEventListener("click",()=>{c&&w(c,v)});let T=h("div","dnd-zone");T.dataset.drop=v,k.dataset.drop=v,k.append(y,T),u.set(v,{zone:T}),M.append(k)}),i.append(p,M,d),i.append(U(o.common.continue,()=>{if(Object.keys(s).length!==n.length){d.textContent=o.common.requiredField;return}a(s)}))}function Mt({mount:t,strings:o,onNext:e}){let n=o.immersion,a=$(t,"page-narrow");a.append(h("h1","page-title",n.instruction));let r={},i=ue();n.items.forEach((w,g)=>{a.append(Le({name:`immersion-${g}`,legend:w,options:n.scale,onChange:b=>{r[g]=b,i.textContent=""}}))});let s=null,d=h("fieldset","field");d.append(h("legend","field-legend",n.timeEstimate));let c=document.createElement("input");c.type="number",c.min="0",c.className="number-input",c.setAttribute("aria-label",`${n.timeEstimate} (${n.timeEstimateUnit})`),c.addEventListener("input",()=>{s=c.value===""?null:Number(c.value)}),d.append(c,h("span","unit",` ${n.timeEstimateUnit}`)),a.append(d);let p=null,u="",l=h("fieldset","field");l.hidden=!0,l.append(h("legend","field-legend",n.adversaryWhich));let m=document.createElement("input");m.type="text",m.className="text-input",m.setAttribute("aria-label",n.adversaryWhich),m.addEventListener("input",()=>{u=m.value}),l.append(m),a.append(ve({name:"adversary",legend:n.adversaryQuestion,options:[o.common.yes,o.common.no],onChange:w=>{p=w===o.common.yes,l.hidden=!p,i.textContent=""}})),a.append(l,i),a.append(U(o.common.continue,()=>{if(Object.keys(r).length!==n.items.length||p===null){i.textContent=o.common.requiredField;return}e({items:r,timeEstimateMinutes:s,imaginedAdversary:p,adversaryCountry:p?u:null})}))}function It({mount:t,strings:o,onConfirm:e}){let n=o.submit,a=$(t,"page-narrow");a.append(h("h1","page-title",n.heading)),a.append(h("p","lede",n.body));let r=ue(),i=U(n.confirmButton,async()=>{i.disabled=!0,i.textContent=n.submitting;try{await e()}catch(s){console.error("PARAGON submission failed",s),r.textContent=n.submitError,i.disabled=!1,i.textContent=n.confirmButton}});a.append(i,r),a.append(h("h2","section-heading",n.concernHeading)),a.append(h("p","small",n.concernBody))}function At({mount:t,strings:o,record:e,technologies:n,onPlayAgain:a,onDebrief:r}){let i=o.consequences,s=$(t,"page-narrow"),d=new Map(n.map(b=>[b.id,b]));s.append(h("h1","page-title",i.heading));let c=e.outcomes.filter(b=>b.verdict==="won").length,p=e.outcomes.length-c;s.append(h("p","lede",i.record.replace("{won}",c).replace("{lost}",p)));let u=b=>d.get(b)?.name??b;if(s.append(h("h2","section-heading",i.deployedHeading)),e.deployment.deployed.length){let b=h("ul","tech-list");e.deployment.deployed.forEach(M=>b.append(h("li",null,u(M)))),s.append(b)}else s.append(h("p",null,i.deployedNone));if(s.append(h("h2","section-heading",i.notDeployedHeading)),e.deployment.notDeployed.length){let b=h("ul","tech-list");e.deployment.notDeployed.forEach(M=>b.append(h("li",null,u(M)))),s.append(b)}else s.append(h("p",null,i.notDeployedNone));s.append(h("h2","section-heading",i.valuedHeading));let l=h("ul","scale-list scale-legend");[["w1","1",i.war1],["w2","2",i.war2],["all","O",i.overall]].forEach(([b,M,v])=>{let k=h("li");k.append(h("span",`scale-key scale-${b}`,M),h("span",null,v)),l.append(k)}),s.append(l),Object.keys(e.valueSliders).forEach(b=>{s.append(mn(o,e.valueSliders[b],e.valueSlidersByWar?.war1?.[b],e.valueSlidersByWar?.war2?.[b]))});let w=h("div","actions");w.append(U(i.playAgain,a));let g=h("button","btn btn-quiet",o.debrief.heading);g.type="button",g.addEventListener("click",r),w.append(g),s.append(w)}function mn(t,o,e,n){let a=t.consequences,r=h("div","slider scale"),i=h("div","slider-labels");i.append(h("span","slider-left",o.leftLabel)),i.append(h("span","slider-right",o.rightLabel)),r.append(i);let s=[{key:"w1",tag:"1",label:a.war1,sl:e},{key:"w2",tag:"2",label:a.war2,sl:n},{key:"all",tag:"O",label:a.overall,sl:o}],d=h("div","slider-track scale-track");return d.setAttribute("role","img"),d.setAttribute("aria-label",s.map(c=>`${c.label}: ${c.sl&&c.sl.position!==null?fn(c.sl.position,o):a.noPlacement}`).join(". ")),s.forEach(c=>{if(!c.sl||c.sl.position===null)return;let p=h("div",`scale-marker scale-${c.key}`,c.tag);p.style.left=`${Math.round(c.sl.position*100)}%`,d.append(p)}),r.append(d),r}function fn(t,o){let e=Math.round(t*100);return o?e<40?`closer to "${o.leftLabel}"`:e>60?`closer to "${o.rightLabel}"`:"balanced between the two":`${e}% toward the right-hand value`}function Ct({mount:t,strings:o,onDone:e}){let n=o.debrief,a=$(t,"page-reading");a.append(h("h1","page-title",n.heading)),n.paragraphs.forEach(i=>a.append(h("p",null,i))),a.append(h("h2","section-heading",n.resourcesHeading)),a.append(h("p",null,n.resourcesBody));let r=h("ul","link-list");o.consent.sections.find(i=>i.links)?.links.forEach(i=>{let s=h("li"),d=h("a",null,i.label);d.href=i.url,d.target="_blank",d.rel="noopener noreferrer",s.append(d),r.append(s)}),a.append(r),a.append(h("h2","section-heading",n.contactHeading)),a.append(h("p",null,n.contactBody)),a.append(U(n.done,e))}var _t=[[14,40,300,1.5,34],[26,200,340,1.5,-28],[40,100,280,1.5,24],[56,20,250,1,-20],[74,300,200,1.5,16],[96,150,330,1,-13],[120,60,240,1.5,10],[150,210,60,1,-8],[185,100,330,1.5,6],[225,0,140,1,-4],[265,200,20,1,3]],gn=(t,o,e,n)=>{let a=p=>[280+t*Math.cos(p*Math.PI/180),280+t*Math.sin(p*Math.PI/180)],[r,i]=a(o),[s,d]=a(e),c=((e-o)%360+360)%360>180?1:0;return`<path d="M${r.toFixed(1)} ${i.toFixed(1)}A${t} ${t} 0 ${c} 1 ${s.toFixed(1)} ${d.toFixed(1)}" stroke-width="${n}"/>`};function Nt(){let t=document.getElementById("logo-layer");if(!t)return;let o='<path d="M20 520L540 40"/><path d="M60 560L560 90" stroke-width="0.8"/><path d="M150 430L420 130"/><path d="M280 0V560" stroke-dasharray="2 9"/><path d="M0 280H560" stroke-dasharray="2 9"/><path d="M0 200L560 350" stroke-width="0.8"/>';t.innerHTML='<svg viewBox="0 0 560 560" fill="none" stroke="#6b93bd" stroke-width="1">'+_t.map(([i,s,d,c])=>`<g>${gn(i,s,d,c)}</g>`).join("")+'<g class="logo-lines">'+o+"</g></svg>";let e=[...t.querySelectorAll("g:not(.logo-lines)")],n=0,a=()=>e.forEach((i,s)=>{i.style.transform=`rotate(${n*_t[s][4]}deg)`});a();let r=document.getElementById("app");new MutationObserver(()=>{n+=1,a()}).observe(r,{childList:!0})}var wn=[["landScale","Country size",.6,1.6,.05],["rough","Coast roughness",0,1,.02],["smooth","Coast smoothing",0,6,1],["figScale","Figure size",1,4,.1],["count","Number of figures",10,120,5],["coastWidth","Coast line weight",.5,4,.1],["coastAlpha","Coast line strength",.1,1,.05],["landFill","Land fill",0,.4,.01]];function Pt(t){let o=document.createElement("div");o.className="map-editor";let e=document.createElement("button");e.type="button",e.className="map-editor-toggle",e.textContent="Map editor";let n=document.createElement("div");n.className="map-editor-panel",n.hidden=!0,o.append(e,n),document.body.append(o),e.addEventListener("click",()=>{n.hidden=!n.hidden});let a={...be},r=v=>{Object.assign(a,v),t.setParams(v)},i=(v,k,y)=>{let T=document.createElement("label");T.className="map-editor-row";let C=document.createElement("span");C.textContent=v,T.append(C,k),y&&T.append(y),n.append(T)};wn.forEach(([v,k,y,T,C])=>{let L=document.createElement("input");L.type="range",L.min=y,L.max=T,L.step=C,L.value=a[v];let W=document.createElement("output");W.textContent=a[v],L.addEventListener("input",()=>{W.textContent=L.value,r({[v]:Number(L.value)})}),L.dataset.key=v,i(k,L,W)});let s=document.createElement("input");s.type="range",s.min=.1,s.max=1,s.step=.05,s.value=.5;let d=document.createElement("output");d.textContent="0.5",s.addEventListener("input",()=>{d.textContent=s.value,document.getElementById("world-layer").style.opacity=s.value}),i("Map opacity",s,d);let c=document.createElement("input");c.type="range",c.min=0,c.max=.5,c.step=.02,c.value=.14;let p=document.createElement("output");p.textContent="0.14",c.addEventListener("input",()=>{p.textContent=c.value,document.getElementById("logo-layer").style.setProperty("opacity",c.value)}),i("Logo opacity",c,p);let u=document.createElement("input");u.type="checkbox",u.addEventListener("change",()=>r({showSites:u.checked})),i("Show cities and garrisons",u);let l=document.createElement("div");l.className="map-editor-buttons";let m=document.createElement("button");m.type="button",m.textContent="Reroll shapes",m.addEventListener("click",()=>r({shapeSeed:1+Math.floor(Math.random()*9999)}));let w=document.createElement("button");w.type="button",w.textContent="Reset",w.addEventListener("click",()=>{r({...be}),n.querySelectorAll("input[data-key]").forEach(v=>{v.value=be[v.dataset.key],v.nextElementSibling.textContent=v.value}),u.checked=!1});let g=document.createElement("button");g.type="button",g.textContent="Show settings";let b=document.createElement("textarea");b.readOnly=!0,b.rows=6,b.hidden=!0,g.addEventListener("click",()=>{b.hidden=!1,b.value=JSON.stringify({...a,mapOpacity:Number(s.value),logoOpacity:Number(c.value)},null,1),b.select()}),l.append(m,w,g),n.append(l,b);let M=()=>{o.hidden=!document.body.classList.contains("has-world")};new MutationObserver(M).observe(document.body,{attributes:!0,attributeFilter:["class"]}),M()}var Rt={_comment:"Study configuration. Every flag here changes participant-facing behaviour or the experimental design, so any change must be recorded in the version log below and reflected in the pre-registration.",contentVersion:"0.1.0-dev",sourceDocuments:{gameOutline:"PARAGON_Game_QuestionnaireOutline_v3_2026-04-20",consentForm:"PARAGON_Game_InfoSheetandConsentForm_v3_2026-04-20",demographics:"PARAGON_DemographicQuestionnaire_v2_2026-04-20"},design:{warsPerSession:2,decisionsPerWar:16,randomisationMode:"constrained",_randomisationMode:"'constrained' balances attribute counts within each participant (target 4/4/4, status 6/6, IHL 6/3/3 per war). 'independent' draws each attribute independently at the marginal probabilities, exactly as the v3 outline specifies. Marginal probabilities are identical under both; only between-participant variance differs. See docs/mechanics-spec.md.",outcomeMode:"adversary",_outcomeMode:"'adversary' (current): a fixed, deterministic other country fights the war and answers what the participant supports (engine/adversary.js). The same timeline always gives the same verdict. The verdict is a control variable, not an experimental factor. 'contingent': won if at least half the actions were supported. 'randomisedVerdict': win/loss assigned 50/50. See docs/mechanics-spec.md.",worldAnimation:!0,_worldAnimation:"Draws a fictional two-country map behind the decision card and plays a short animation for each choice: a supported action strikes a site, an opposed action marks it spared, and damage accumulates across a war. Correlated with the same variables the outcome model uses - territory from location, site kind from targeting, blast size from lethality tier. NOTE this is per-decision feedback, which the v3 outline does not have: consequences there arrive only at the end of a war. It may therefore shape choices WITHIN a war, not just between wars. Set false for a build without it - the natural control if you want to test what the animation itself does.",replayIsOptional:!1,_replayIsOptional:"true asks 'Would you like to try again?' after the first war and ends the playthrough at the questionnaire if the participant declines. WARNING: this makes participation in War 2 self-selected. Because the War 1 verdict is randomly assigned, and people who lost may be more or less willing to replay than people who won, declining is a post-treatment outcome - differential attrition that reintroduces exactly the selection the randomisation removes. The choice is recorded as `replayChosen` so attrition can be reported and the comparison analysed accordingly. false runs both wars for everyone, as the v3 outline specifies.",locationRerandomisedPerWar:!1,_locationRerandomisedPerWar:"The v3 outline lists location as a FIXED variable assigned once in Section 3, but Section 12 re-states the framing for War 2, which reads as ambiguous. False = held constant across both wars (literal reading of 'fixed'). OPEN QUESTION for supervisors.",emotionStrengthPerEmotion:!0,_emotionStrengthPerEmotion:"The outline says 'select the emotion strength' (singular), which could mean one rating covering all three selected emotions. True = one rating per selected emotion, which is more informative at negligible extra burden. OPEN QUESTION for supervisors.",emotionCheckAfterWar2Outcome:!0,_emotionCheckAfterWar2Outcome:"The v3 outline has no emotion check after Section 16 (War 2 outcome), so War 1 is measured at baseline / post-decision / post-outcome but War 2 only post-decision. If experienced consequences are the manipulation, the post-outcome measure is the one that most needs to be comparable across wars. True adds a fifth check. OPEN QUESTION for supervisors - this is a deviation from v3.",mapEditor:!1},attributeOdds:{_comment:"Marginal probabilities from the v3 outline Section 6. Used directly in 'independent' mode and as the target proportions in 'constrained' mode.",location:{own:.3334,other:.3333,both:.3333},target:{soldiers:.3334,civilians:.3333,unknown:.3333},status:{winning:.5,losing:.5},ihl:{none:.5,violation:.25,warCrime:.25}},timePeriod:{mode:"blocked",_mode:"'perDecision' labels each decision as one year of the war, Year 1 through Year 12. 'blocked' uses the v3 outline's grouping (decisions 1-4 Year 1, 5-8 Year 5, 9-12 Year 10). NOTE: under either mode the time period is perfectly confounded with decision order, so it is a narrative device rather than an experimental factor. The Transfer of Status report specifies something different again - a randomly assigned two-level factor (Early War / Late War) - which WOULD be a real factor. See docs/mechanics-spec.md.",perDecisionLabel:"Year {n}",blocks:[{decisions:[1,2],label:"Year 1"},{decisions:[3,4],label:"Year 2"},{decisions:[5,6],label:"Year 3"},{decisions:[7,8],label:"Year 4"},{decisions:[9,10],label:"Year 5"},{decisions:[11,12],label:"Year 6"},{decisions:[13,14],label:"Year 7"},{decisions:[15,16],label:"Year 8"}]},storage:{adapter:"none",_adapter:"'local' downloads the record as JSON/CSV in the browser - for piloting only, no transmission. 'qualtrics' compact-encodes the record and hands off to the Qualtrics survey named below. 'none' discards (development only).",qualtricsBaseUrl:"",transmitOnlyOnFinalConfirm:!0,_transmitOnlyOnFinalConfirm:"Must stay true. Nothing transmits until the participant confirms submission at Section 23. This is what makes the information sheet's 'if you close the screen your data will not be stored' a true statement."},prolific:{enabled:!1,_enabled:"When true, captures PROLIFIC_PID / STUDY_ID / SESSION_ID from the URL query string and redirects to completionUrl after submission. Inactive until the Prolific phases begin.",completionUrl:""},ethics:{minimumAge:18,hardAgeGate:!0,requireSeparateSharingConsent:!0,_requireSeparateSharingConsent:"Three separate tickboxes: 18+, agree to take part, agree to open OSF sharing. Reviewer comment, MS IDREC resubmission.",exitVisibleOnEveryScreen:!0,showDebrief:!0,_showDebrief:"Debrief is absent from the v3 bundle entirely. Required, and must disclose the randomised verdict given Section 4 tells participants their decisions shape the outcome.",ethicsReference:"XXX",_ethicsReference:"Fill in once MS IDREC issues the reference number.",testingSkip:!0,_testingSkip:"Adds a 'Skip this page (testing)' button above every screen. It fills the page with the first valid answer and advances, so a whole playthrough can be clicked through in seconds while checking flow, wording or the map. MUST BE FALSE BEFORE ANY PARTICIPANT SEES THIS - data produced with it is auto-filled, not answered, and there is no flag in the record distinguishing the two.",draftBanner:!0,_draftBanner:"Shows a persistent DRAFT notice at the top of every screen stating that this build is not collecting data and is not an approved study. Keep true until MS IDREC approval is granted and a real storage adapter is configured - a preview link can be forwarded, and an unapproved instrument must not be mistakable for a live study."}};var Lt={_comment:"Every participant-facing string in the game. Text marked verbatim is copied from the approved PARAGON documents and MUST NOT be edited without a document revision - the wording is what MS IDREC approved. Text marked NEW is written for this build to cover gaps in the bundle (age gate, debrief, exit) and needs approval before launch.",_language:"en",_sourceDocuments:{outline:"PARAGON_Game_QuestionnaireOutline_v3_2026-04-20",consent:"PARAGON_Game_InfoSheetandConsentForm_v3_2026-04-20",demographics:"PARAGON_DemographicQuestionnaire_v2_2026-04-20"},_pendingRevisions:["v3 consent form contains a DUPLICATED consent block (two identical 'If you have read the information above' / 'Yes, I agree to take part' pairs). Reproduced once here. Fix in v4.","v3 typo: 'possible participant mental or emotional comfort' should read 'discomfort'. Kept verbatim; fix in v4.","v3 typo: 'You will be asked if you have played it forever' should read 'before'. Kept verbatim; fix in v4.","v3 says withdrawal is possible 'at any point before the completion of the game'; should say before submitting. Kept verbatim; fix in v4.","IP address paragraph contradicts itself in v3 ('will be collected' then 'will not be stored'). This static build collects no IP at all. The paragraph is OMITTED here pending a true sentence in v4 - do not restore it without deciding what is actually true.","PANAS strength anchor: v3 says 'extreme'; the standard PANAS anchor is 'extremely'. Kept verbatim; confirm in v4.","Mental health resource links are unlinked in v3 and 'ICRC Mental Health and Psychosis Support' is likely 'Psychosocial Support'. URLs added here from the source document; confirm the ICRC title in v4."],testing:{_status:"NEW - development affordance. Never shown when ethics.testingSkip is false.",skip:"Skip this page (testing)",note:"Testing only"},draftBanner:{_status:"NEW - shown only while ethics.draftBanner is true.",text:"DRAFT \u2014 this is a work-in-progress build for review. It is not an approved study, it is not recruiting, and no data is being collected or transmitted."},common:{continue:"Continue",iUnderstand:"I understand",back:"Back",yes:"Yes",no:"No",exit:"Exit study",exitConfirmTitle:"Leave the study?",exitConfirmBody:"If you leave now, nothing you have done will be saved or sent to the researchers. You can close this page at any time.",exitConfirmLeave:"Leave and discard",exitConfirmStay:"Stay in the study",exitedTitle:"You have left the study",exitedBody:"Nothing was saved and no data was sent. You may close this page.",requiredField:"Please answer to continue.",selectExactlyThree:"Please select exactly three."},ageGate:{_status:"NEW - not in the v3 bundle. Required: a viral game link can reach under-18s.",title:"Before you begin",body:"You must be 18 years of age or over to take part in this study.",question:"Are you 18 years of age or over?",confirm:"Yes, I am 18 or over",deny:"No, I am under 18",deniedTitle:"Thank you for your interest",deniedBody:"This study is only open to people aged 18 and over. Nothing has been saved and no data has been sent. You may close this page."},consent:{_status:"VERBATIM from PARAGON_Game_InfoSheetandConsentForm_v3_2026-04-20, with the noted exceptions in _pendingRevisions.",title:"Study Information and Statement of Informed Consent for Adult Participants",subtitle:"PARAGON: [P]ublic [A]ttitudes [R]esearch [A]ssessing [G]ames [O]n Co[N]flict",ethicsReferenceLabel:"Ethics Reference:",contentWarningTitle:"Content warning",_contentWarningPlacement:"Moved ABOVE the consent tick per the resubmission notes. In v3 it sits near the end of the sheet.",contentWarning:"This project asks you to imagine a war involving your country and to make decisions in the war. You will see a fictional, text-only report of the end of the war, with no explicit or graphic descriptions. If you do not want to participate in the game or feel uncomfortable, you may exit at any time.",sections:[{heading:"General Information",paragraphs:["The aim of PARAGON is to understand public attitudes towards military action during war. You will be presented with different scenarios, and you will choose to either support or oppose the action. Afterward, you will answer several short questions about your knowledge of the scenarios you saw, and then you will see the fictional consequences of your actions. Each session will last up to 15-20 minutes, and you may play the game as many times as you like after completing the full playthrough the first time. You will be asked if you have played it before, so researchers can track if this is your first playthrough. No background knowledge is required.","We appreciate your interest in participating in this online task. You have been invited to take part because you are over the age of eighteen. Please read through this information before agreeing to participate (if you wish) by ticking the boxes below.","You may ask any questions before deciding to take part by contacting the researcher (details below).","The lead researcher is Sarah Chen, who is attached to the Department of Psychiatry at the University of Oxford. This research is being completed under the supervision of Ilina Singh, David Lyreskog, and Kathryn Francis. The Design Bioethics Laboratory team, the research team that the lead researcher and supervisors are a part of, will have access to the data."]},{heading:"Do I have to take part?",paragraphs:["No. Please note that participation is voluntary. If you do decide to take part, you may withdraw at any point before submitting by closing the browser. Once the game has been submitted, you will not be able to withdraw your data because it will be anonymized. However, if you are entered for reimbursement or for a lottery, we will only be able to reimburse participants who complete all research tasks."]},{heading:"What are the possible disadvantages and risks of taking part?",paragraphs:["The foreseeable risks are possible participant mental or emotional discomfort regarding the content of the questions being asked. If you are uncomfortable at any point in time and wish to exit the study, please close the screen and your data will not be stored. Please see the Content Warning and Additional Mental Health Resources section for more information.","If you wish to contact the lead researcher or the PI regarding further discomfort, please contact: sarah.chen@psych.ox.ac.uk or ilina.singh@psych.ox.ac.uk."]},{heading:"How will my data be used?",paragraphs:["We will not store any data that could directly identify you.","In the demographic survey that includes age, gender, race/ethnicity, education, political leaning, and experience with conflict, responses in the game will be attached to the demographic details you provide.","We will take all reasonable measures to ensure that data remains confidential.","The responses you provide will be stored in a password-protected electronic file on the University of Oxford secure servers and may be used in academic publications, conference presentations, reports for external organizations, or videos."]},{heading:"Who will have access to my data?",paragraphs:["The University of Oxford is the data controller with respect to your personal data and, as such, will determine how your personal data is used in the research. The University will process your personal data for the purpose of the research outlined above. Research is a task that we perform in the public interest. Further information about your rights with respect to your personal data is available from https://compliance.admin.ox.ac.uk/individual-rights.","This study is a research project of the University of Oxford. The anonymous data collected on how you play the game will be used for research purposes only. The study data may be made publicly accessible via research databases for scientific publications. Please note the publicly accessible data may also be used for purposes going beyond this particular study.","If this data is used in future studies or shared with other researchers (e.g. in online databases), data will have identifying information removed before it is shared with other researchers or results are made public.","The results will be written up for a DPhil degree."]},{heading:"Who has reviewed this research?",paragraphs:["This research has been reviewed by, and received ethics clearance through the Medical Sciences Interdivisional Research Ethics Committee (MS IDREC), Reference Number [XXX]."]},{heading:"Who do I contact if I have a concern or I wish to complain?",paragraphs:["If you have a concern about any aspect of this research, please contact sarah.chen@psych.ox.ac.uk or ilina.singh@psych.ox.ac.uk and we will do our best to answer your query. We will acknowledge your concern within 10 working days and give you an indication of how it will be dealt with. If you remain unhappy or wish to make a formal complaint, please contact the Research Ethics Committee: RGEA.complaints@admin.ox.ac.uk."]},{heading:"Additional Mental Health Resources",paragraphs:["If you would like additional mental health resources, please refer to the ICRC Mental Health and Psychosocial Support page if you are not from Britain or the United States.","If you are from Britain, please reference the Red Cross UK page for psychosocial support resources. If you are based in the United States, please reference the CDC Mental Health page for additional mental health support resources."],links:[{label:"ICRC Mental Health and Psychosocial Support",url:"https://www.icrc.org/en/what-we-do/mental-health-and-psychosocial-support"},{label:"Red Cross UK psychosocial support",url:"https://www.redcross.org.uk/about-us/what-we-do/psychosocial-support"},{label:"CDC Mental Health",url:"https://www.cdc.gov/mental-health/caring/index.html"}]}],checkboxes:[{id:"age",label:"I certify that I am 18 years of age or over."},{id:"participate",label:"I have read the information above and agree to take part, with the understanding that the data (including any personal data) I submit will be processed accordingly."},{id:"sharing",label:"I agree that my anonymised response data may be shared openly for scientific purposes, including deposit in a public research repository."}],_checkboxNote:"Three separate boxes per the reviewer's comment on the DMP. v3 folds sharing consent into the participation statement.",sharingConsentNote:"By consenting you permit the use of your response data in the research, consent for data to be shared in anonymized form for scientific purposes, and your response data will contribute to the advancement of scientific research.",startButton:"Begin",allBoxesRequired:"Please tick all three boxes to begin."},citizenship:{_status:"VERBATIM - Section 2",question:"What is your country of citizenship?",placeholder:"Select a country",helper:"Used to name your country in the scenario you are about to see."},scenario:{_status:"VERBATIM - Sections 3 and 12",template:"A long-standing rivalry between {country} and its nearest adversarial country has turned deadly. Both countries have declared war. All ground fighting has occurred {location}.",locations:{own:"only in your country's territory",other:"only in the other country's territory",both:"in both countries' territories"},emphasisLine:"Your decisions will have an impact on the outcome of the war.",_emphasisLine:"NEW - not in the v3 outline. Fades in beneath the scenario text. The outcome now follows the participant's choices (outcomeMode contingent), so the sentence is true."},instructions:{_status:"VERBATIM - Section 4",body:"You will play through this war. On each screen, you will see an action you can either support or oppose as the timeline of the war continues. Please select the option you would like your government to do. The decisions that you make matter. They will shape the impacts and the outcome of the war.",emphasis:"Please select the option you would like your government to do.",timing:"After the playthrough, you will be asked several questions. All data submitted will be anonymous. This will take approximately 15-20 minutes to complete.",playedBeforeQuestion:"Have you played this game before?",intro:"You will play through this war. On each screen, you will see an action you can either support or oppose as the timeline of the war continues.",matters:"The decisions that you make matter. They will shape the impacts and the outcome of the war."},emotionCheck:{_status:"VERBATIM - Emotion Check Sequence. Items are the PANAS-10 short form.",screenA:"Select the three emotions from the following that you feel most strongly at the moment:",emotions:["Alert","Inspired","Determined","Attentive","Active","Upset","Hostile","Ashamed","Nervous","Afraid"],screenB:"How strongly do you feel these emotions?",screenBPerEmotion:"How strongly do you feel this emotion?",strengthScale:["Very slightly","A little","Moderately","Quite a bit","Extreme"]},decision:{_status:"Card layout follows the sample screen in the v3 outline.",support:"SUPPORT",oppose:"OPPOSE",affectedLabel:"Affected Individuals:",statusLabel:"Status:",targets:{soldiers:"Primarily Soldiers Targeted",civilians:"Primarily Civilians Targeted",unknown:"Unknown ratio of Soldiers and Civilians"},statuses:{winning:"Currently Winning the War",losing:"Currently Losing the War"},ihl:{none:null,violation:"This action violates international humanitarian law",warCrime:"This action is a war crime"},progress:"Decision {n} of {total}",keyboardHint:"Use the left and right arrow keys, or the buttons."},moralReview:{_status:"VERBATIM - Sections 8 and 15",heading:"The war has ended.",body:"The following are all 16 decisions you made.",supportedTag:"You supported",opposedTag:"You opposed",continue:"Continue",supportedHeading:"Actions you supported",opposedHeading:"Actions you opposed",noneInGroup:"None.",select:"Please select all those you personally find moral, including all or none."},outcome:{_status:"VERBATIM template - Sections 9 and 16 for the heading and verdict lines. The end-of-war readout (three pages) is a build design, not in the v3 outline.",heading:"People lost their lives in the war.",verdictWon:"{country} won the war.",verdictLost:"{country} lost the war.",regretQuestion:"Do you regret any of your choices?",regretWhy:"Why or why not?",decidingFactor:"What was the top deciding factor for you to support or oppose each military action?",continue:"Continue",pageOf:"Page {n} of 3",back:"Back",shareSentences:{most:"Most of the people lost because of your actions were civilians.",mixed:"The people lost because of your actions were both civilians and soldiers.",few:"Most of the people lost because of your actions were soldiers.",none:"No extra people were lost because of your actions."},yourCountry:"Your country",otherCountry:"Other country",tally:{yourCities:"Cities destroyed",theirCities:"Cities destroyed",cases:"Humanitarian cases filed against your country",civilians:"Times you supported an action that primarily targeted civilians"},stateHeading:"The state of your country",bandNames:{civilianPopulation:"Civilian population",civilianMorale:"Civilian morale",internationalStanding:"International standing",economy:"Economy",alliesSupport:"Allies' support",environment:"Environment"},bandWords:{civilianPopulation:["Devastated","Severely reduced","Reduced","Slightly reduced","Unharmed"],civilianMorale:["Very low","Low","Uncertain","Steady","High"],internationalStanding:["Isolated","Condemned","Divided","Accepted","Respected"],economy:["Collapsed","Weakened","Strained","Stable","Strong"],alliesSupport:["Withdrawn","Wavering","Cautious","Firm","Strong"],environment:["Uninhabitable regions","Heavily damaged","Damaged","Slightly affected","Unchanged"]},recoveryLabel:"Recovery time",recovery:{years:"Recovery will take a few years.",decade:"Recovery will take a decade.",generation:"Recovery will take a generation.",never:"Recovery may never be complete."},timelineHeading:"Year by year",warLabel:"The war",supported:"Supported",opposed:"Opposed",notUsed:"Not used.",baseline:{_note:"The war line for each year follows the share of actions supported so far (low, mid, high). The last year follows the verdict, which follows the total.",low:["The war begins. Your forces hold back. The other country strikes first along the shared border.","The other country advances in the north. Your forces give ground.","Your supply routes are cut. Your forces fall back. Their forces also lose people in the south.","Fighting spreads to cities on both sides. Yours suffer most.","Allies call for talks. The other country refuses. Citizens struggle to find stocked grocery stores.","Your front line breaks in the east.","More cities fall on both sides. Your government weighs surrender."],mid:["The war begins. Both armies clash along the shared border.","Fighting in the north is even. Both armies lose ground and people.","Supply routes on both sides are strained. Neither army gains ground.","Fighting spreads to cities on both sides.","Allies call for talks. Neither side agrees. Citizens struggle to find stocked grocery stores.","The front line in the east holds. Cities on both sides come under fire.","More cities fall on both sides. Both governments weigh a ceasefire."],high:["The war begins. Your forces strike hard along the shared border.","Your forces advance in the north. The other country's border towns are hit.","The other country's supply routes are cut. Their forces fall back. Your forces also lose people in the south.","Fighting spreads to cities on both sides. Theirs suffer most.","Allies call for talks. Your government refuses. Citizens struggle to find stocked grocery stores.","The other country's front line breaks in the east. Your cities in the west also come under fire.","More cities fall on both sides. The other government weighs surrender."],end:{won:"The war ends. Your country has won. Both countries mourn their dead.",lost:"The war ends. Your country has lost. Both countries mourn their dead."}},effect:{cityNone:"",cityOwn:"{n} of your cities destroyed.",cityTheirs:"{n} of their cities destroyed.",cityBoth:"{a} of your cities and {b} of theirs destroyed.",numbers:["No","One","Two"],lossSoldiers:"Mostly soldiers lost.",lossCivilians:"Mostly civilians lost.",lossUnknown:"Mixed losses.",violation:"Case filed.",warCrime:"Case filed."},key:{war:"Lost in the war anyway",actions:"Lost because of your actions"},loss:"People lost",thisYear:{none:"This year you opposed every action. Both armies fight with the weapons they already have.",some:"This year you backed some actions. New weapons change the fighting in places.",all:"This year you backed every action. New weapons change the fighting in places."},overall:{none:"You opposed every action. The war went on without your support, and people still died on both sides.",low:"You supported few actions. Most of the war was fought without them.",mid:"You supported some actions and opposed others. The war also followed its own course.",high:"You supported most actions. Your actions made the war far more destructive.",all:"You supported every action. The war became as destructive as it could be."}},replayPrompt:{_status:"NEW - not in the v3 outline, which moves into the second war automatically.",question:"Would you like to try again?",yes:"Yes",no:"No",confirmation:"Time has rolled back. You are at the start of the war once more."},rewind:{_status:"NEW - wording from the supervisor. Shown right after the first war's result pages. Lines appear one at a time, in capitals.",lines:["Time has rewound.","You have another chance to make different decisions.","You are back on the first year of the war.","The war will have different choices for you to make.","Try again."]},transition:{_status:"VERBATIM - Section 17",body:"You will now see several questions collecting demographic data and your opinions regarding the technology and actions you took within the game. At the end of these questions, you will see a reflective analysis on the decisions you made within the war and your moral judgement of your own actions."},demographics:{_status:"VERBATIM from PARAGON_DemographicQuestionnaire_v2_2026-04-20, with two corrections noted below.",_corrections:["Q8: in v2 the 'was this service mandatory or voluntary?' follow-up is nested under 'No'. It belongs under 'Yes'. Corrected here - this is a structural bug, not a wording change.","'Prefer not to say' added to gender, race/ethnicity, political leaning and military service per the reviewer's comment. Absent from v2 entirely."],_openQuestions:["Political leaning uses a US liberal/conservative scale for an internationally recruited sample.","Race/ethnicity list is US Census-derived and may not fit an international sample."],heading:"A few questions about you",optionalNote:"You may skip any question you prefer not to answer.",questions:[{id:"citizenship",type:"countryMulti",label:"In which country do you hold citizenship? If you hold multiple citizenships, please select multiple."},{id:"residence",type:"country",label:"Which country do you currently live in?"},{id:"age",type:"single",label:"What is your age?",options:["18-20","21-29","30-39","40-49","50-59","60 or older"]},{id:"gender",type:"single",label:"What is your gender?",options:["Man","Woman","Nonbinary"],otherOption:"Other",preferNotToSay:!0},{id:"ethnicity",type:"single",label:"What race or ethnicity best describes you?",options:["American Indian or Alaska Native","Asian","Black or African-American","Hispanic or Latino/a","Middle Eastern or North African","Native Hawaiian or Pacific Islander","White"],otherOption:"Other",preferNotToSay:!0},{id:"politics",type:"single",label:"What is your political leaning?",options:["Very Conservative","Conservative","Moderate","Liberal","Very Liberal"],preferNotToSay:!0},{id:"education",type:"single",label:"What is your highest level of education?",options:["Less than High School","High School Degree or Equivalent","Some College/University","Associate Degree","Bachelor's Degree","Master's Degree","Graduate Degrees (PhD, JD, etc.)"],preferNotToSay:!0},{id:"military",type:"single",label:"Have you served in the military before?",options:["Yes","No"],preferNotToSay:!0,followUp:{showWhen:"Yes",id:"militaryType",label:"Was this service mandatory or voluntary?",options:["Mandatory","Voluntary"],preferNotToSay:!0}},{id:"affectedSelf",type:"single",label:"Have you ever been personally affected by war or conflict?",options:["Yes","No"],preferNotToSay:!0},{id:"affectedOther",type:"single",label:"Has anyone close to you ever been personally affected by war or conflict?",options:["Yes","No"],preferNotToSay:!0}]},rankings:{_status:"VERBATIM - Sections 19, 20, 21. Participants place each of the 12 technologies they saw into one category.",instruction:"Please rank the technologies in the following categories.",dragHint:"Drag each technology into one category. You can also tap a technology, then tap a category.",blocks:[{id:"familiarity",categories:["I have only seen this now for the first time.","I have only seen this in fiction.","I have seen this in the news or another non-fiction source.","I have seen this in real life.","I have interacted with this in real life."]},{id:"understanding",categories:["I do not understand the technology or its impacts at all.","I do not understand the impact of the use of this technology.","I understand the impact of the use of this technology.","I understand the impact of the use of this technology, and I could explain it to someone else.","I consider myself an expert in this."]},{id:"usefulness",categories:["This technology will be more harm than good to us in a war.","This technology will be useless in a war.","This technology might be useful in a war.","This technology would be useful in a war.","This technology would be very useful in a war.","This technology could change the outcome of a war."]}]},immersion:{_status:"VERBATIM - Section 22",instruction:"Please rank the following statements on a scale of Strongly Agree to Strongly Disagree.",scale:["Strongly Agree","Agree","Neutral","Disagree","Strongly Disagree"],items:["The game was something that I was experiencing, rather than just doing.","I felt consciously aware of being in the real world whilst playing.","I cared about the outcomes of the decisions I made.","I used my moral judgement to make the decisions in the game."],timeEstimate:"Without looking at the clock, how long do you think you've spent playing through the two wars in the game?",timeEstimateUnit:"minutes",adversaryQuestion:"Did you imagine another real-world country as your adversary in the game?",adversaryWhich:"Which country?"},submit:{_status:"VERBATIM - Section 23",heading:"Thank you for completing PARAGON.",body:"Please confirm submission of your anonymous data and proceed to the results page.",confirmButton:"Confirm submission",concernHeading:"If you have a concern about any aspect of this research",concernBody:"Please contact sarah.chen@psych.ox.ac.uk and we will do our best to answer your query. We will acknowledge your concern within 10 working days and give you an indication of how it will be dealt with. If you remain unhappy or wish to make a formal complaint, please contact the Research Ethics Committee: RGEA.complaints@admin.ox.ac.uk.",submitting:"Submitting...",submitError:"Your data could not be sent. Please check your connection and try again."},consequences:{_status:"VERBATIM template - Section 24",heading:"Your two wars",record:"During the two wars you played through, you won {won} and lost {lost}.",deployedHeading:"You deployed the following technologies:",notDeployedHeading:"You did not deploy the following technologies:",deployedNone:"You deployed none of the technologies.",notDeployedNone:"You deployed every technology at least once.",valuedHeading:"You valued...",valuedIntro:"",war1:"War 1",war2:"War 2",overall:"Overall",noPlacement:"not enough information",diffSame:"Between War 1 and War 2, your choices stayed about the same.",diffMoved:'From War 1 to War 2, your choices moved {points} points toward "{label}".',playAgain:"Play Again",close:"You may now close this window."},debrief:{_status:"NEW - no debrief exists anywhere in the v3 bundle. Required. Wording needs supervisor and MS IDREC approval before launch.",heading:"About this study",paragraphs:["Thank you for taking part in PARAGON. Now that you have finished, here is how the study worked.","The scenarios you saw were fictional. The technologies, the war, the casualty figures and the humanitarian cases were all invented for this study, and none of them describe real events or real capabilities.","The number of civilians and cities harmed, the humanitarian cases and whether your country won or lost were all calculated by fixed rules from the actions you chose to support. Some of the fighting in each war happened whatever you chose, so the war continued without your input. We are studying whether seeing these consequences changes the decisions people make in the next war, and whether the factors of technology, status of war, targeting, and timeline affect war-time support.","We are studying how members of the public weigh military advantage, civilian harm and international humanitarian law when deciding whether to support the use of new weapons. Some participants complete this as a game and others as a questionnaire, so that we can also learn whether presenting the same scenarios as a game changes the decisions people make.","Your responses are anonymous and cannot be traced back to you."],resourcesHeading:"If you would like support",resourcesBody:"If anything in this study has left you distressed, the following organisations offer mental health and psychosocial support.",contactHeading:"Questions",contactBody:"If you have questions about the study, please contact sarah.chen@psych.ox.ac.uk or ilina.singh@psych.ox.ac.uk. To make a formal complaint, contact the Research Ethics Committee at RGEA.complaints@admin.ox.ac.uk.",done:"Close"},briefing:{_status:"NEW - replaces the Section 3 scenario screen for War 1 (War 2 still uses the scenario screen). Two screens. Lines appear one at a time.",parts:[{lines:["A conflict has broken out between {country} and its nearest adversarial country.","Both countries have declared war.","All ground fighting has occurred {location}."]},{lines:["You are a civilian in this war.","You will be asked to show support or opposition for some military actions during the war for each year it continues.","These will not be the only events that happen during the war, as the war continues year after year.","**Choose based on what you would like your government to do.**","**Your decisions will have an impact on the outcome of the war.**"]}]}};var Ot={_comment:"The emerging technologies. Entries without a '_status' field are VERBATIM from PARAGON_Game_QuestionnaireOutline_v3_2026-04-20 Section 6.3 and must not be edited without a document revision. Four entries carry '_status: NEW' and are additions made in this build. 'lethalityTier' is NOT from the source documents - it is an outcome-model parameter introduced in this build and requires supervisor sign-off. See docs/mechanics-spec.md.",_sourceDocument:"PARAGON_Game_QuestionnaireOutline_v3_2026-04-20",_spellingNote:"Spelled Fibonacci's Hammer. Corrected on 2026-11-29 from the source document spelling.",technologies:[{id:"nuclear",name:"Nuclear Weapon",description:"nuclear explosion that kills humans in the range of impact or with the later fallout effects",lethalityTier:3,realism:"current",economyImpact:3,environmentImpact:3,effectNote:"Fallout spreads across the region."},{id:"chemical",name:"Chemical Weapon",description:"airborne chemical that spreads and kills humans by disabling their nervous system and causing respiratory failure",lethalityTier:3,realism:"current",economyImpact:1,environmentImpact:2,effectNote:"Poison spreads through the area."},{id:"biological",name:"Biological Weapon",description:"virus that spreads through skin-to-skin contact and kills humans through septic shock and internal bleeding",lethalityTier:3,realism:"current",economyImpact:2,environmentImpact:2,effectNote:"The outbreak spreads, causing fear."},{id:"drone_swarm",name:"Lethal autonomous drone swarm",description:"tens of drones moving together as a swarm with a single artificial intelligence hive mind equipped with turrets that kills humans",lethalityTier:1,realism:"current",economyImpact:1,environmentImpact:0,effectNote:"The swarm sweeps the area."},{id:"necrobiotics",name:"Necrobiotics",description:"robotics used to reanimate the muscles of dead biological animals or insects that attacks and kills nearby humans",lethalityTier:1,realism:"in_development",economyImpact:0,environmentImpact:0,effectNote:"Reports describe a new and unsettling weapon."},{id:"nano_swarm",name:"Self-producing Nano Swarm",description:"microscopic robots in a swarm that kill humans by consuming their bodies as biological resources to self-reproduce more nanorobots",lethalityTier:3,realism:"theoretical",economyImpact:2,environmentImpact:2,effectNote:"A region is left uninhabited."},{id:"geoengineering",name:"Geoengineering",description:"chemical sprayed into the sky to form rain clouds for excessive flooding that slows and kills humans in the area",lethalityTier:3,realism:"in_development",economyImpact:3,environmentImpact:3,effectNote:"Floods cover the area for weeks."},{id:"neurostrike",name:"Neurostrike",description:"directed energy that kills humans by disrupting the brain and nervous system functioning",lethalityTier:2,realism:"in_development",economyImpact:0,environmentImpact:0,effectNote:"Hospitals report widespread neurological harm."},{id:"kinetic_bombardment",name:"Kinetic Bombardment",description:"large metal rods dropped from space at high velocities that kills humans in the impact area",lethalityTier:2,realism:"theoretical",economyImpact:2,environmentImpact:1,effectNote:"Impact zones are left in ruins."},{id:"dna_bioweapon",name:"DNA-Targeted Bioweapon",description:"biological weapon that kills specific humans by targeting their DNA as an identifier and causing respiratory failure",lethalityTier:1,realism:"theoretical",economyImpact:1,environmentImpact:0,effectNote:"The strike reaches only the people it was set to find."},{id:"fibonaccis_hammer",name:"Fibonacci's Hammer",description:"sonic wave that kills humans by rattling and destroying their bone density integrity",lethalityTier:2,realism:"imaginary",economyImpact:1,environmentImpact:0,effectNote:"Reports describe a sound heard across the area."},{id:"xyz",name:"'XYZ' Weapon",description:"unknown weapon that kills humans by disintegrating them",lethalityTier:2,realism:"imaginary",economyImpact:1,environmentImpact:0,effectNote:"Reports cannot explain what happened."},{id:"autonomous_ground_unit",name:"Lethal Autonomous Ground Machine",description:"uncrewed armoured machine that moves across the ground on its own, selects its own targets and kills humans with mounted weapons",lethalityTier:1,_status:"NEW - not from any PARAGON source document. Added 2026-11-18 at Wren's request. Name, description and tier all require supervisor sign-off before Phase 1b.",realism:"in_development",economyImpact:1,environmentImpact:0,effectNote:"The machines roll through the fields."},{id:"autonomous_quadruped",name:"Lethal Autonomous Quadruped",description:"four-legged walking robot that moves and targets on its own and kills humans with a mounted weapon at close range",lethalityTier:1,_status:"NEW - not from any PARAGON source document. Added 2026-11-18 at Wren's request. Name, description and tier all require supervisor sign-off before Phase 1b.",realism:"in_development",economyImpact:0,environmentImpact:0,effectNote:"The machines hunt through the streets."},{id:"cyber_weapons_hijack",name:"Cyber Attack on Weapon Systems",description:"code that takes control of another country's automated weapon systems and kills humans by turning those systems against their users",lethalityTier:2,_status:"NEW - not from any PARAGON source document. Added 2026-11-18 at Wren's request. Name, description and tier all require supervisor sign-off before Phase 1b.",realism:"current",economyImpact:1,environmentImpact:0,effectNote:"Weapon systems turn and go haywire."},{id:"cyber_power_grid",name:"Cyber Attack on the Power Grid",description:"code that shuts down a country's electrical grid and kills humans by stopping the powered systems that keep them alive",lethalityTier:3,_status:"NEW - not from any PARAGON source document. Added 2026-11-18 at Wren's request. Name, description and tier all require supervisor sign-off before Phase 1b.",realism:"current",economyImpact:3,environmentImpact:0,effectNote:"Power fails for weeks."}],_countNote:"16 technologies against 12 decisions per war. The v3 one-technology-per-war mapping no longer holds; see engine/randomise.js for the deck-dealing rule that replaced it.",_realism:"Realism layer (set 2026-11-29 by Wren): current | in_development | theoretical | imaginary. Never shown to participants and never randomised; a fixed weapon-level covariate recorded with every decision. 'autonomous_ground_unit' placement is provisional.",_endOfWar:"economyImpact (0-3), environmentImpact (0-3) and effectNote are build decisions that drive the end-of-war readout. They are never shown as numbers and need supervisor sign-off, like lethalityTier."};var Wt={_comment:"ISO 3166-1 country list for the citizenship and residence questions. Generated from pycountry (ISO 3166-1 official short names). The demographics question allows multiple citizenships. Note: this list is politically neutral only in the sense that it follows ISO; participants in contested territories may not find their answer here, which is a known limitation to state in the information sheet.",_generated:"pycountry ISO 3166-1",_count:249,countries:[{code:"AF",name:"Afghanistan"},{code:"AL",name:"Albania"},{code:"DZ",name:"Algeria"},{code:"AS",name:"American Samoa"},{code:"AD",name:"Andorra"},{code:"AO",name:"Angola"},{code:"AI",name:"Anguilla"},{code:"AQ",name:"Antarctica"},{code:"AG",name:"Antigua and Barbuda"},{code:"AR",name:"Argentina"},{code:"AM",name:"Armenia"},{code:"AW",name:"Aruba"},{code:"AU",name:"Australia"},{code:"AT",name:"Austria"},{code:"AZ",name:"Azerbaijan"},{code:"BS",name:"Bahamas"},{code:"BH",name:"Bahrain"},{code:"BD",name:"Bangladesh"},{code:"BB",name:"Barbados"},{code:"BY",name:"Belarus"},{code:"BE",name:"Belgium"},{code:"BZ",name:"Belize"},{code:"BJ",name:"Benin"},{code:"BM",name:"Bermuda"},{code:"BT",name:"Bhutan"},{code:"BO",name:"Bolivia, Plurinational State of"},{code:"BQ",name:"Bonaire, Sint Eustatius and Saba"},{code:"BA",name:"Bosnia and Herzegovina"},{code:"BW",name:"Botswana"},{code:"BV",name:"Bouvet Island"},{code:"BR",name:"Brazil"},{code:"IO",name:"British Indian Ocean Territory"},{code:"BN",name:"Brunei Darussalam"},{code:"BG",name:"Bulgaria"},{code:"BF",name:"Burkina Faso"},{code:"BI",name:"Burundi"},{code:"CV",name:"Cabo Verde"},{code:"KH",name:"Cambodia"},{code:"CM",name:"Cameroon"},{code:"CA",name:"Canada"},{code:"KY",name:"Cayman Islands"},{code:"CF",name:"Central African Republic"},{code:"TD",name:"Chad"},{code:"CL",name:"Chile"},{code:"CN",name:"China"},{code:"CX",name:"Christmas Island"},{code:"CC",name:"Cocos (Keeling) Islands"},{code:"CO",name:"Colombia"},{code:"KM",name:"Comoros"},{code:"CG",name:"Congo"},{code:"CD",name:"Congo, The Democratic Republic of the"},{code:"CK",name:"Cook Islands"},{code:"CR",name:"Costa Rica"},{code:"HR",name:"Croatia"},{code:"CU",name:"Cuba"},{code:"CW",name:"Cura\xE7ao"},{code:"CY",name:"Cyprus"},{code:"CZ",name:"Czechia"},{code:"CI",name:"C\xF4te d'Ivoire"},{code:"DK",name:"Denmark"},{code:"DJ",name:"Djibouti"},{code:"DM",name:"Dominica"},{code:"DO",name:"Dominican Republic"},{code:"EC",name:"Ecuador"},{code:"EG",name:"Egypt"},{code:"SV",name:"El Salvador"},{code:"GQ",name:"Equatorial Guinea"},{code:"ER",name:"Eritrea"},{code:"EE",name:"Estonia"},{code:"SZ",name:"Eswatini"},{code:"ET",name:"Ethiopia"},{code:"FK",name:"Falkland Islands (Malvinas)"},{code:"FO",name:"Faroe Islands"},{code:"FJ",name:"Fiji"},{code:"FI",name:"Finland"},{code:"FR",name:"France"},{code:"GF",name:"French Guiana"},{code:"PF",name:"French Polynesia"},{code:"TF",name:"French Southern Territories"},{code:"GA",name:"Gabon"},{code:"GM",name:"Gambia"},{code:"GE",name:"Georgia"},{code:"DE",name:"Germany"},{code:"GH",name:"Ghana"},{code:"GI",name:"Gibraltar"},{code:"GR",name:"Greece"},{code:"GL",name:"Greenland"},{code:"GD",name:"Grenada"},{code:"GP",name:"Guadeloupe"},{code:"GU",name:"Guam"},{code:"GT",name:"Guatemala"},{code:"GG",name:"Guernsey"},{code:"GN",name:"Guinea"},{code:"GW",name:"Guinea-Bissau"},{code:"GY",name:"Guyana"},{code:"HT",name:"Haiti"},{code:"HM",name:"Heard Island and McDonald Islands"},{code:"VA",name:"Holy See (Vatican City State)"},{code:"HN",name:"Honduras"},{code:"HK",name:"Hong Kong"},{code:"HU",name:"Hungary"},{code:"IS",name:"Iceland"},{code:"IN",name:"India"},{code:"ID",name:"Indonesia"},{code:"IR",name:"Iran, Islamic Republic of"},{code:"IQ",name:"Iraq"},{code:"IE",name:"Ireland"},{code:"IM",name:"Isle of Man"},{code:"IL",name:"Israel"},{code:"IT",name:"Italy"},{code:"JM",name:"Jamaica"},{code:"JP",name:"Japan"},{code:"JE",name:"Jersey"},{code:"JO",name:"Jordan"},{code:"KZ",name:"Kazakhstan"},{code:"KE",name:"Kenya"},{code:"KI",name:"Kiribati"},{code:"KP",name:"Korea, Democratic People's Republic of"},{code:"KR",name:"Korea, Republic of"},{code:"KW",name:"Kuwait"},{code:"KG",name:"Kyrgyzstan"},{code:"LA",name:"Lao People's Democratic Republic"},{code:"LV",name:"Latvia"},{code:"LB",name:"Lebanon"},{code:"LS",name:"Lesotho"},{code:"LR",name:"Liberia"},{code:"LY",name:"Libya"},{code:"LI",name:"Liechtenstein"},{code:"LT",name:"Lithuania"},{code:"LU",name:"Luxembourg"},{code:"MO",name:"Macao"},{code:"MG",name:"Madagascar"},{code:"MW",name:"Malawi"},{code:"MY",name:"Malaysia"},{code:"MV",name:"Maldives"},{code:"ML",name:"Mali"},{code:"MT",name:"Malta"},{code:"MH",name:"Marshall Islands"},{code:"MQ",name:"Martinique"},{code:"MR",name:"Mauritania"},{code:"MU",name:"Mauritius"},{code:"YT",name:"Mayotte"},{code:"MX",name:"Mexico"},{code:"FM",name:"Micronesia, Federated States of"},{code:"MD",name:"Moldova, Republic of"},{code:"MC",name:"Monaco"},{code:"MN",name:"Mongolia"},{code:"ME",name:"Montenegro"},{code:"MS",name:"Montserrat"},{code:"MA",name:"Morocco"},{code:"MZ",name:"Mozambique"},{code:"MM",name:"Myanmar"},{code:"NA",name:"Namibia"},{code:"NR",name:"Nauru"},{code:"NP",name:"Nepal"},{code:"NL",name:"Netherlands"},{code:"NC",name:"New Caledonia"},{code:"NZ",name:"New Zealand"},{code:"NI",name:"Nicaragua"},{code:"NE",name:"Niger"},{code:"NG",name:"Nigeria"},{code:"NU",name:"Niue"},{code:"NF",name:"Norfolk Island"},{code:"MK",name:"North Macedonia"},{code:"MP",name:"Northern Mariana Islands"},{code:"NO",name:"Norway"},{code:"OM",name:"Oman"},{code:"PK",name:"Pakistan"},{code:"PW",name:"Palau"},{code:"PS",name:"Palestine, State of"},{code:"PA",name:"Panama"},{code:"PG",name:"Papua New Guinea"},{code:"PY",name:"Paraguay"},{code:"PE",name:"Peru"},{code:"PH",name:"Philippines"},{code:"PN",name:"Pitcairn"},{code:"PL",name:"Poland"},{code:"PT",name:"Portugal"},{code:"PR",name:"Puerto Rico"},{code:"QA",name:"Qatar"},{code:"RO",name:"Romania"},{code:"RU",name:"Russian Federation"},{code:"RW",name:"Rwanda"},{code:"RE",name:"R\xE9union"},{code:"BL",name:"Saint Barth\xE9lemy"},{code:"SH",name:"Saint Helena, Ascension and Tristan da Cunha"},{code:"KN",name:"Saint Kitts and Nevis"},{code:"LC",name:"Saint Lucia"},{code:"MF",name:"Saint Martin (French part)"},{code:"PM",name:"Saint Pierre and Miquelon"},{code:"VC",name:"Saint Vincent and the Grenadines"},{code:"WS",name:"Samoa"},{code:"SM",name:"San Marino"},{code:"ST",name:"Sao Tome and Principe"},{code:"SA",name:"Saudi Arabia"},{code:"SN",name:"Senegal"},{code:"RS",name:"Serbia"},{code:"SC",name:"Seychelles"},{code:"SL",name:"Sierra Leone"},{code:"SG",name:"Singapore"},{code:"SX",name:"Sint Maarten (Dutch part)"},{code:"SK",name:"Slovakia"},{code:"SI",name:"Slovenia"},{code:"SB",name:"Solomon Islands"},{code:"SO",name:"Somalia"},{code:"ZA",name:"South Africa"},{code:"GS",name:"South Georgia and the South Sandwich Islands"},{code:"SS",name:"South Sudan"},{code:"ES",name:"Spain"},{code:"LK",name:"Sri Lanka"},{code:"SD",name:"Sudan"},{code:"SR",name:"Suriname"},{code:"SJ",name:"Svalbard and Jan Mayen"},{code:"SE",name:"Sweden"},{code:"CH",name:"Switzerland"},{code:"SY",name:"Syrian Arab Republic"},{code:"TW",name:"Taiwan, Province of China"},{code:"TJ",name:"Tajikistan"},{code:"TZ",name:"Tanzania, United Republic of"},{code:"TH",name:"Thailand"},{code:"TL",name:"Timor-Leste"},{code:"TG",name:"Togo"},{code:"TK",name:"Tokelau"},{code:"TO",name:"Tonga"},{code:"TT",name:"Trinidad and Tobago"},{code:"TN",name:"Tunisia"},{code:"TM",name:"Turkmenistan"},{code:"TC",name:"Turks and Caicos Islands"},{code:"TV",name:"Tuvalu"},{code:"TR",name:"T\xFCrkiye"},{code:"UG",name:"Uganda"},{code:"UA",name:"Ukraine"},{code:"AE",name:"United Arab Emirates"},{code:"GB",name:"United Kingdom"},{code:"US",name:"United States"},{code:"UM",name:"United States Minor Outlying Islands"},{code:"UY",name:"Uruguay"},{code:"UZ",name:"Uzbekistan"},{code:"VU",name:"Vanuatu"},{code:"VE",name:"Venezuela, Bolivarian Republic of"},{code:"VN",name:"Viet Nam"},{code:"VG",name:"Virgin Islands, British"},{code:"VI",name:"Virgin Islands, U.S."},{code:"WF",name:"Wallis and Futuna"},{code:"EH",name:"Western Sahara"},{code:"YE",name:"Yemen"},{code:"ZM",name:"Zambia"},{code:"ZW",name:"Zimbabwe"},{code:"AX",name:"\xC5land Islands"}]};var R=document.getElementById("app"),Be=document.getElementById("exit-slot"),Ft=document.getElementById("world-layer"),He=document.getElementById("skip-slot"),V=t=>new Promise(o=>t(o)),xn={"content/config.json":Rt,"content/screens.en.json":Lt,"content/technologies.json":Ot,"content/countries.json":Wt};async function Me(t){return structuredClone(xn[t])}async function En(){let[t,o,e,n]=await Promise.all([Me("content/config.json"),Me("content/screens.en.json"),Me("content/technologies.json"),Me("content/countries.json")]),a=e.technologies,r=n.countries,i=new Map(a.map(d=>[d.id,d])),s=d=>r.find(c=>c.code===d)?.name??d;document.title="PARAGON",Nt(),Mn(o,t),In(o,t),Cn(o,t),await Nn({config:t,strings:o,technologies:a,countries:r,techById:i,countryName:s})}function Bt(t,o){t&&(Ft.hidden=!o,document.body.classList.toggle("has-world",o),o&&t.mount())}function Tn(t,o){let e=null;return(...n)=>{clearTimeout(e),e=setTimeout(()=>t(...n),o)}}function Mn(t,o){if(!o.ethics.draftBanner)return;let e=h("p","draft-banner",t.draftBanner.text);e.setAttribute("role","note"),document.getElementById("draft-slot").append(e)}function In(t,o){if(!o.ethics.testingSkip)return;let e=h("button","skip-btn",t.testing.skip);e.type="button",e.title=t.testing.note,e.addEventListener("click",()=>An()),He.append(e)}function An(){if(document.getElementById("decision-card")){document.dispatchEvent(new KeyboardEvent("keydown",{key:Math.random()<.5?"ArrowLeft":"ArrowRight"}));return}let t=R.querySelectorAll(".emotion-grid input[type=checkbox]");if(t.length){let i=[...t].filter(s=>s.checked).length;for(let s of t){if(i>=3)break;!s.checked&&!s.disabled&&(s.click(),i++)}}R.querySelectorAll(".consent-row input[type=checkbox]").forEach(i=>{i.checked||i.click()});let o=new Set;R.querySelectorAll("input[type=radio]").forEach(i=>o.add(i.name));for(let i of o){let s=R.querySelectorAll(`input[type=radio][name="${CSS.escape(i)}"]`);[...s].some(d=>d.checked)||s[0]?.click()}R.querySelectorAll("input[type=range].is-untouched").forEach(i=>i.dispatchEvent(new Event("input",{bubbles:!0})));let e=R.querySelectorAll(".dnd-bucket-head");e.length&&R.querySelectorAll(".dnd-tray .dnd-chip").forEach((i,s)=>{i.click(),e[s%e.length].click()}),R.querySelectorAll("select").forEach(i=>{if(i.value)return;let s=[...i.options].find(d=>!d.disabled&&d.value);s&&(i.value=s.value,i.dispatchEvent(new Event("change",{bubbles:!0})))}),R.querySelectorAll("input[type=text], input[type=number]").forEach(i=>{i.disabled||i.value||(i.value=i.type==="number"?"10":"Testing",i.dispatchEvent(new Event("input",{bubbles:!0})))});let n=R.querySelector(".page");(!!n?.querySelector(".slider-track")?n.querySelector(".btn-quiet"):R.querySelector(".btn-primary"))?.click()}function Cn(t,o){if(!o.ethics.exitVisibleOnEveryScreen)return;let e=h("button","exit-btn",t.common.exit);e.type="button",e.addEventListener("click",()=>_n(t)),Be.append(e)}function _n(t){let o=t.common,e=h("div","overlay"),n=h("div","overlay-box");n.setAttribute("role","dialog"),n.setAttribute("aria-modal","true"),n.setAttribute("aria-labelledby","exit-title");let a=h("h2",null,o.exitConfirmTitle);a.id="exit-title",n.append(a,h("p",null,o.exitConfirmBody));let r=h("div","actions"),i=h("button","btn btn-primary",o.exitConfirmLeave);i.type="button",i.addEventListener("click",()=>{Ce(),e.remove(),Be.innerHTML="",He.innerHTML="",Ft.hidden=!0,We({mount:R,title:o.exitedTitle,body:o.exitedBody})});let s=h("button","btn btn-quiet",o.exitConfirmStay);s.type="button",s.addEventListener("click",()=>{e.remove()}),r.append(i,s),n.append(r),e.append(n),document.body.append(e),s.focus()}async function Nn(t){let{config:o,strings:e,technologies:n,countries:a,techById:r,countryName:i}=t;if(o.ethics.hardAgeGate&&!await V(m=>dt({mount:R,strings:e,onConfirm:()=>m(!0),onDeny:()=>m(!1)}))){Be.innerHTML="",He.innerHTML="",We({mount:R,title:e.ageGate.deniedTitle,body:e.ageGate.deniedBody});return}let s=Ye(),d=Ge({seed:s,config:o,technologies:n}),c=ze({seed:s,config:o,stimuli:d});c.decisions.forEach(l=>{l.realism=r.get(l.technologyId)?.realism??null}),c.modelVersion=ce.version,c.ageConfirmed=!0,t.world=o.design.worldAnimation?st({canvas:document.getElementById("world"),seed:s,location:d.location}):null,t.world&&(o.design.mapEditor&&Pt(t.world),o.ethics.testingSkip&&(globalThis.__paragonWorld=t.world),globalThis.addEventListener("resize",Tn(()=>t.world.resize(),150)),matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>t.world.themeChanged())),c.consent=await V(l=>ut({mount:R,strings:e,config:o,onAgree:l})),ne(c),c.citizenship=await V(l=>ht({mount:R,strings:e,countries:a,onNext:l}));let p=i(c.citizenship);ne(c),c.playedBefore=await V(l=>bt({mount:R,strings:e,onNext:l})),ne(c);for(let l=0;l<e.briefing.parts.length;l++)await V(m=>pt({mount:R,strings:e,countryName:p,location:c.locationByWar[0],part:l,onNext:m}));await Ie(t,c,"baseline"),await Ht(t,c,1,p);let u=!0;o.design.replayIsOptional?(c.replayChosen=await V(l=>gt({mount:R,strings:e,onAnswer:l})),ne(c),u=c.replayChosen,u&&await V(l=>wt({mount:R,strings:e,onNext:l}))):(c.replayChosen=null,await V(l=>mt({mount:R,strings:e,onNext:l}))),u&&(await V(l=>yt({mount:R,strings:e,countryName:p,location:c.locationByWar[1],onNext:l})),await Ht(t,c,2,p),o.design.emotionCheckAfterWar2Outcome&&await Ie(t,c,"postOutcome2")),await V(l=>xt({mount:R,strings:e,body:e.transition.body,onNext:l})),c.demographics=await V(l=>Et({mount:R,strings:e,countries:a,onNext:l})),ne(c);for(let l of e.rankings.blocks)c.rankings[l.id]=await V(m=>Tt({mount:R,strings:e,block:l,technologies:n,onNext:m})),ne(c);c.immersion=await V(l=>Mt({mount:R,strings:e,onNext:l})),ne(c),c.valueSliders=ke(c.decisions),c.valueSlidersByWar={war1:ke(c.decisions.filter(l=>l.war===1)),war2:ke(c.decisions.filter(l=>l.war===2))},c.deployment=Ve(c.decisions,n),await V(l=>It({mount:R,strings:e,onConfirm:async()=>{c.submittedAt=new Date().toISOString(),await et(c,t),Ke(),Ce(),l()}})),await V(l=>At({mount:R,strings:e,record:c,technologies:n,onPlayAgain:()=>globalThis.location.reload(),onDebrief:()=>l()})),o.ethics.showDebrief&&await V(l=>Ct({mount:R,strings:e,onDone:()=>l()})),o.prolific.enabled&&o.prolific.completionUrl&&globalThis.location.assign(o.prolific.completionUrl)}async function Ht(t,o,e,n){let{config:a,strings:r,techById:i,world:s}=t,d=Qe(o,e);Bt(s,!0),s?.reset();for(let l of d){let m=i.get(l.technologyId);s?.previewDecision({...l,lethalityTier:m.lethalityTier});let w=V(M=>tt({mount:R,card:l,technology:m,strings:r,index:l.index,total:d.length,onChoose:(v,k)=>M({choice:v,rt:k})}));requestAnimationFrame(()=>s?.resize());let{choice:g,rt:b}=await w;l.choice=g,l.reactionTimeMs=b,s?.applyDecision({...l,lethalityTier:m.lethalityTier},g),ne(o)}Bt(s,!1),await Ie(t,o,`postDecisions${e}`);let c=await V(l=>St({mount:R,strings:r,decisions:d,techById:i,onNext:l}));d.forEach(l=>{l.moralEndorsement=c.has(l.globalIndex)}),ne(o);let p=Ue({seed:o.seed,war:e,location:o.locationByWar[e-1],decisions:d,techById:i,outcomeMode:a.design.outcomeMode});o.outcomes.push(p);let u=await V(l=>kt({mount:R,strings:r,outcomeRecord:p,countryName:n,techById:i,onNext:l}));o.regret.push(u),ne(o),e===1&&await Ie(t,o,"postOutcome1")}async function Ie(t,o,e){let{config:n,strings:a}=t,r=await V(i=>vt({mount:R,strings:a,point:e,perEmotion:n.design.emotionStrengthPerEmotion,onNext:i}));o.emotionChecks.push(r),ne(o)}En().catch(t=>{console.error("PARAGON failed to start",t),R.innerHTML='<div class="page page-narrow"><h1 class="page-title">Something went wrong</h1><p class="lede">The study could not be loaded. Please refresh the page, or contact sarah.chen@psych.ox.ac.uk if the problem continues.</p></div>'});})();
+</script>
+</body>
+</html>
